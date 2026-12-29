@@ -24,7 +24,7 @@ function Contact() {
       >
         <HeroCard
           card={copy.intro.card}
-          imageId="liveSecondary"
+          imageId="contactHero"
           className="contact_visual_card"
         />
       </PageIntro>
@@ -34,7 +34,7 @@ function Contact() {
           copy={copy.prepare}
           className="section_heading-booking"
         />
-        <div className="booking_split">
+        <div className="booking_split contact_details">
           {copy.prepare.cards.map((card) => (
             <InfoCard key={card.label} copy={card} />
           ))}

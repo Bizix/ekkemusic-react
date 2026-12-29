@@ -59,10 +59,6 @@ iframe {
   border: 0;
 }
 
-.nowrap {
-  white-space: nowrap;
-}
-
 .app-shell {
   display: flex;
   flex-direction: column;
@@ -150,14 +146,18 @@ iframe {
 }
 
 .section_heading p,
-.hero_subcopy,
 .info_card p,
 .video_card p,
 .hero_visual_copy p,
-.newsletter_shell p,
-.clip_copy p {
+.newsletter_shell p {
   margin: 0;
   color: var(--muted);
+}
+
+.info_card p,
+.video_card p,
+.hero_visual_copy p {
+  text-wrap: pretty;
 }
 
 .navbar_container {
@@ -421,8 +421,7 @@ iframe {
 .kicker,
 .info_card span,
 .video_card span,
-.hero_visual_copy span,
-.clip_copy span {
+.hero_visual_copy span {
   display: inline-flex;
   align-items: center;
   width: fit-content;
@@ -463,7 +462,8 @@ iframe {
 
 .page h1 {
   max-width: 14.5ch;
-  font-size: clamp(3.2rem, 7vw, 5.4rem);
+  /* On phones, small enough for "It's pronounced" to share a line. */
+  font-size: clamp(min(3.2rem, (100vw - 3.2rem) / 7.1), 7vw, 5.4rem);
   text-wrap: balance;
 }
 
@@ -485,12 +485,7 @@ iframe {
   color: var(--muted);
   font-size: clamp(1rem, 2vw, 1.15rem);
   line-height: 1.75;
-}
-
-.hero_subcopy {
-  max-width: 40rem;
-  font-size: 1rem;
-  line-height: 1.7;
+  text-wrap: balance;
 }
 
 .cta_row {
@@ -517,7 +512,7 @@ iframe {
 }
 
 .music_intro_actions .button {
-  min-width: 0;
+  min-width: max-content;
   flex: 1 1 0;
   padding-inline: 0.95rem;
 }
@@ -532,12 +527,14 @@ iframe {
   padding-inline: 0.95rem;
 }
 
+.home_intro_actions,
 .shows_intro_actions,
 .press_intro_actions,
 .contact_intro_actions {
   flex-wrap: nowrap;
 }
 
+.home_intro_actions .button,
 .shows_intro_actions .button,
 .press_intro_actions .button,
 .contact_intro_actions .button {
@@ -570,22 +567,10 @@ iframe {
   transform: translateY(-2px);
 }
 
-.button:disabled {
-  transform: none;
-  cursor: not-allowed;
-  opacity: 0.58;
-  box-shadow: none;
-}
-
 .button-primary {
   color: #10120c;
   background: linear-gradient(135deg, #d5df43 0%, #eef77d 100%);
   box-shadow: 0 16px 36px rgba(213, 223, 67, 0.16);
-}
-
-.button-primary:disabled {
-  color: rgba(16, 18, 12, 0.72);
-  background: linear-gradient(135deg, rgba(213, 223, 67, 0.6) 0%, rgba(238, 247, 125, 0.6) 100%);
 }
 
 .button-secondary {
@@ -638,10 +623,6 @@ iframe {
   max-width: 24ch;
 }
 
-.section_heading-watch p {
-  max-width: 60rem;
-}
-
 .section_heading-wide {
   max-width: 76rem;
 }
@@ -660,10 +641,6 @@ iframe {
 
 .section_heading-live h2 {
   max-width: 18ch;
-}
-
-.section_heading-live p {
-  max-width: 56rem;
 }
 
 .section_heading-live-home h2 {
@@ -695,10 +672,6 @@ iframe {
   max-width: none;
 }
 
-.section_heading-booking p {
-  max-width: 56rem;
-}
-
 .feature_split,
 .booking_split,
 .booking_grid,
@@ -709,13 +682,18 @@ iframe {
 }
 
 .feature_split-featured {
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
 }
 
 .feature_split-featured .feature_media {
   aspect-ratio: 4 / 3;
   min-height: 0;
+}
+
+/* Keeps the whole head in this wide crop of a tall photo. */
+.feature_split-featured .feature_media img {
+  object-position: center 10%;
 }
 
 /* Keeps the hash target clear of the sticky header. */
@@ -754,10 +732,6 @@ iframe {
   max-width: none;
 }
 
-.booking_intro p {
-  max-width: none;
-}
-
 .booking_card {
   display: flex;
   flex-direction: column;
@@ -779,6 +753,7 @@ iframe {
   max-width: none;
   font-size: clamp(1.05rem, 1.3vw, 1.22rem);
   line-height: 1.45;
+  text-wrap: balance;
 }
 
 .booking_card .button {
@@ -809,6 +784,11 @@ iframe {
   padding-left: 1rem;
   color: var(--muted);
   line-height: 1.7;
+}
+
+/* Two short rows, closer to the height of the card beside it. */
+.contact_details .bullet_list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .card_grid {
@@ -971,6 +951,31 @@ iframe {
   transform: scale(1.74);
 }
 
+/* Lifts a picture with black edges, so its own lettering sits above the text. */
+.video_card-raised {
+  background-color: #000;
+  background-position: top;
+  --picture: calc(var(--card-height) * 0.68);
+  background-size: auto var(--picture);
+}
+
+/* Fades the sides of the lit part of that picture into the black card. */
+.video_card-raised::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --edge: calc(var(--picture) * 0.49);
+  --clear: calc(var(--picture) * 0.385);
+  background: linear-gradient(
+    90deg,
+    #000 calc(50% - var(--edge)),
+    transparent calc(50% - var(--clear)),
+    transparent calc(50% + var(--clear)),
+    #000 calc(50% + var(--edge))
+  );
+}
+
 /* The shade hangs off the label, so it covers the text at any length and leaves the rest clear:
    a fade that is dark from the title down, then a soft patch that grows with the label.
    The card clips whatever reaches past its edges. */
@@ -1009,10 +1014,6 @@ iframe {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-}
-
-.video_grid-home {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .live_clip_grid,
@@ -1062,6 +1063,7 @@ iframe {
 
 .show_archive_empty {
   justify-items: center;
+  width: 100%;
   max-width: 42rem;
   margin: 0 auto;
   text-align: center;
@@ -1133,23 +1135,6 @@ iframe {
   white-space: nowrap;
 }
 
-.newsletter_status {
-  font-size: 0.92rem;
-  line-height: 1.6;
-}
-
-.newsletter_status-loading {
-  color: var(--brand);
-}
-
-.newsletter_status-success {
-  color: #a7db90;
-}
-
-.newsletter_status-error {
-  color: #ffb4a8;
-}
-
 .footer_nav a,
 .footer_list_link {
   color: var(--text);
@@ -1214,12 +1199,17 @@ iframe {
   display: none;
 }
 
-/* One size for every page, set by the longest line (Contact) that fits beside the photo. */
+/* Beside the text there is room for a larger picture. */
 @media (min-width: 1101px) {
-  .page .hero_copy h1,
-  .page .page_intro_copy h1 {
-    max-width: none;
-    font-size: min(6vw, 4.6rem);
+  .video_card-raised {
+    --picture: calc(var(--card-height) * 0.78);
+  }
+}
+
+/* Keeps the whole menu on one row beside the logo and icons. */
+@media (min-width: 1101px) and (max-width: 1200px) {
+  .link a {
+    padding: 0 0.75rem;
   }
 }
 
@@ -1246,11 +1236,14 @@ iframe {
   .feature_split,
   .booking_split,
   .booking_grid,
-  .video_grid-home,
   .card_grid,
   .card_grid-tight,
   .show_grid,
   .live_clip_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact_details .bullet_list {
     grid-template-columns: 1fr;
   }
 
@@ -1259,6 +1252,11 @@ iframe {
   .newsletter_shell h3,
   .booking_card h3 {
     max-width: none;
+  }
+
+  .feature_body {
+    justify-items: center;
+    text-align: center;
   }
 
   .hero_copy {
@@ -1389,19 +1387,12 @@ iframe {
     text-align: center;
   }
 
-  .hero_copy h1,
-  .page_intro_copy h1 {
-    font-size: min(2.6rem, 10.9vw);
-  }
-
-  /* Small enough for "dark pressure, and" to share a line. */
-  .hero_copy h1 {
-    max-width: none;
-    font-size: min(2.6rem, 9.8vw);
-  }
-
   .video_card {
     --card-height: 20rem;
+  }
+
+  .feature_body .cta_row {
+    width: 100%;
   }
 
   .feature_body .cta_row .button {
@@ -1410,25 +1401,13 @@ iframe {
 
   .hero_copy .eyebrow,
   .hero_copy h1,
-  .hero_copy .lead,
-  .hero_copy .hero_subcopy {
+  .hero_copy .lead {
     text-align: center;
   }
 
   .page_intro_copy .eyebrow,
   .page_intro_copy h1,
-  .page_intro_copy .lead,
-  .page_intro_copy .hero_subcopy {
-    text-align: center;
-  }
-
-  .feature_section .section_heading {
-    justify-items: center;
-    text-align: center;
-  }
-
-  .feature_section .section_heading .eyebrow,
-  .feature_section .section_heading h2 {
+  .page_intro_copy .lead {
     text-align: center;
   }
 

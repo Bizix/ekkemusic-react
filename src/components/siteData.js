@@ -55,11 +55,11 @@ const photos = {
     height: 1349,
     alt: 'Ekke posed in front of a bright neon sign.',
   },
-  heroSupport: {
-    src: '/images/2026-refresh/neon-window-reflection.jpg',
+  hdkn: {
+    src: '/images/2026-refresh/live-stage-point.jpg',
     width: 1080,
     height: 1349,
-    alt: 'Ekke framed by a glowing neon window reflection.',
+    alt: 'Ekke performing on stage and pointing into the crowd.',
   },
   featured: {
     src: '/images/2026-refresh/neon-window-reflection.jpg',
@@ -67,25 +67,55 @@ const photos = {
     height: 1349,
     alt: 'Ekke turning away from a glowing neon storefront window.',
   },
-  daylight: {
-    src: '/images/2026-refresh/daylight-portrait-cream.jpg',
+  musicHero: {
+    src: '/images/2026-refresh/teal-portrait-shades.jpg',
     width: 1080,
-    height: 1350,
-    alt: 'Ekke standing in a bright all-cream outfit outdoors.',
+    height: 1080,
+    alt: 'Ekke in octagonal sunglasses against a bright teal background.',
   },
-  livePrimary: {
-    src: '/images/2026-refresh/live-stage-point.jpg',
+  forecast: {
+    src: '/images/2026-refresh/orange-room-plants.jpg',
+    width: 1080,
+    height: 1080,
+    alt: 'Ekke sitting in a dim room lit orange, surrounded by plants.',
+  },
+  bke: {
+    src: '/images/2026-refresh/live-arm-stretch.jpg',
     width: 1080,
     height: 1349,
-    alt: 'Ekke performing on stage and pointing into the crowd.',
+    alt: 'Ekke mid-move on stage with one arm stretched out.',
   },
-  liveSecondary: {
+  cameraz: {
+    src: '/images/2026-refresh/black-portrait-shades.jpg',
+    width: 1080,
+    height: 1080,
+    alt: 'Close-up of Ekke in sunglasses against a black background.',
+  },
+  showsHero: {
+    src: '/images/2026-refresh/live-light-beams.jpg',
+    width: 1080,
+    height: 1349,
+    alt: 'Ekke rapping on stage with beams of light behind.',
+  },
+  pressLeft: {
+    src: '/images/2026-refresh/skyline-portrait-haze.jpg',
+    width: 1080,
+    height: 1349,
+    alt: 'Ekke leaning on a wall with a hazy city skyline behind.',
+  },
+  pressRight: {
+    src: '/images/2026-refresh/live-mic-beams.jpg',
+    width: 1080,
+    height: 1349,
+    alt: 'Ekke rapping into a mic under white stage beams.',
+  },
+  contactHero: {
     src: '/images/2026-refresh/live-mic-purple.jpg',
     width: 897,
     height: 1119,
     alt: 'Ekke holding a microphone under purple stage lighting.',
   },
-  liveCloseup: {
+  pressHero: {
     src: '/images/2026-refresh/live-closeup-red.jpg',
     width: 897,
     height: 1119,
@@ -105,21 +135,21 @@ export function getPhoto(id) {
 }
 
 // thumbnailCrop hides what is baked into a thumbnail: 'widescreen' black bars, 'framed' a white
-// border, 'full' nothing.
+// border, 'full' nothing. 'raised' keeps lettering in the picture clear of the card's text.
 export const featuredVideo = {
   title: 'HDKN',
   videoId: 'wfmNJaa9FYg',
   thumbnailCrop: 'widescreen',
   type: 'MV',
-  note: 'The visual that sets the tone fastest: dark, tense, and fully locked into the world of the record.',
+  note: 'The official video.',
 };
 
 const collabVideo = {
   title: '4CAST feat. Lil B',
   videoId: 'zVYdPjNh5VU',
-  thumbnailCrop: 'full',
+  thumbnailCrop: 'raised',
   type: 'COLLAB',
-  note: "A collaboration piece with wider reach, anchored by Ekke's writing and presence at the center of it.",
+  note: 'The weather channel, but better.',
 };
 
 // Home shows the first three.
@@ -129,22 +159,22 @@ export const supportingVideos = [
     videoId: 'jynFGRlWTBU',
     thumbnailCrop: 'framed',
     type: 'MV',
-    note: 'A faster, more aggressive visual that pushes the pace up and keeps the Bizix connection moving.',
+    note: 'Neon on, camera on.',
   },
   collabVideo,
   {
     title: 'Show and Prove Podcast',
     videoId: 'aubsAGgbldI',
     thumbnailCrop: 'full',
-    type: 'CONVO',
-    note: 'A conversation-led watch for people who want more voice, personality, and context around the artist.',
+    type: 'PODCAST',
+    note: 'Episode 4, with Shyang and Gold Kid.',
   },
   {
-    title: 'Cypher appearance',
+    title: 'Beat Street Cypher',
     videoId: 'KHLK5E5Kf78',
     thumbnailCrop: 'full',
-    type: 'Bars first',
-    note: 'For listeners who want the bars with no extra framing. Straight proof of pen, delivery, and presence.',
+    type: 'CYPHER',
+    note: 'No hook. Just bars.',
   },
 ];
 
@@ -158,9 +188,9 @@ export function getVideoThumbnail(videoId) {
 
 const featuredTrack = {
   title: 'HDKN (feat. Bizix)',
-  note: 'Dark, tense, and fully locked in. The quickest way to hear Ekke and Bizix hit their stride together.',
+  note: 'Bizix made the beat, then got on it.',
   href: 'https://soundcloud.com/itsekke/hdkn-feat-bizix',
-  imageId: 'heroSupport',
+  imageId: 'hdkn',
   tag: 'START HERE',
 };
 
@@ -168,74 +198,60 @@ export const topTracks = [
   featuredTrack,
   {
     title: '4CAST (feat. Lil B)',
-    note: "A heavier, more reflective cut. The Lil B feature adds reach, but Ekke's writing is what gives the record its weight.",
+    note: 'Yes, that Lil B.',
     href: 'https://soundcloud.com/itsekke/4cast-gm-master2-48k24',
-    imageId: 'livePrimary',
+    imageId: 'forecast',
     tag: 'FEATURE',
   },
   {
     title: 'BKE',
-    note: 'A rhythm-first switch-up with real bounce. It shows how easily Ekke can move into a different pocket without losing sharpness.',
+    note: 'They not skibidi.',
     href: 'https://soundcloud.com/itsekke/bke',
-    imageId: 'daylight',
-    tag: 'RANGE',
+    imageId: 'bke',
+    tag: 'BOUNCE',
   },
   {
     title: 'CAMERAZ',
-    note: 'Fast, urgent, and built to move. Hit this next if you want more pace, more attack, and more of the Bizix connection.',
+    note: "Don't play this one in traffic.",
     href: 'https://soundcloud.com/itsekke/cameraz-prod-bizix',
-    imageId: 'liveSecondary',
-    tag: 'ENERGY',
+    imageId: 'cameraz',
+    tag: 'FAST',
   },
 ];
 
 // Buttons used in more than one place.
 const actions = {
-  playCatalog: { label: 'Play the catalog', href: musicLink },
+  listenSpotify: { label: 'Listen on Spotify', href: musicLink },
   watchHdkn: { label: 'Watch HDKN', href: getVideoLink(featuredVideo.videoId) },
-  emailBookings: { label: 'Email bookings', href: `mailto:${bookingEmail}` },
+  sendEmail: { label: 'Send an email', href: `mailto:${bookingEmail}` },
   emailPress: { label: 'Email for press', href: `mailto:${bookingEmail}` },
-  readPress: { label: 'Read press story', href: '/press' },
-  contactDetails: { label: 'View contact details', href: '/contact' },
+  pressInfo: { label: 'Press info', href: '/press' },
+  contact: { label: 'Contact', href: '/contact' },
 };
 
 export const featuredRelease = {
-  eyebrow: 'Featured release',
-  title: featuredTrack.title,
-  description:
-    'HDKN locks into a dark beat and keeps the tension high from the first bar. Ekke and Bizix sound sharp, fully in sync, and the visual gives the record the same controlled intensity.',
+  description: featuredTrack.note,
   imageId: 'featured',
-  points: [
-    'Dark production with real pressure from the first seconds',
-    'Ekke and Bizix at their most locked in',
-    'A video that matches the record bar for bar',
+  actions: [
+    { label: 'Play HDKN', href: featuredTrack.href },
+    { ...actions.watchHdkn, label: 'Watch the video' },
   ],
-  actions: [{ label: 'Play HDKN', href: featuredTrack.href }, actions.watchHdkn],
 };
 
 export const clipFallback = 'Your browser does not support the video tag.';
 
+// Home shows the first two.
 export const liveClips = [
   {
     title: 'Live clip 1',
     path: '/videos/live/ekke-live-clip-1.mp4',
     orientation: 'landscape',
     startAt: 0.1,
-    homeCaption: {
-      eyebrow: 'Stage proof',
-      title: 'Control and presence',
-      note: 'A quick look at the command, pace, and focus behind the live set.',
-    },
   },
   {
     title: 'Live clip 2',
     path: '/videos/live/ekke-live-clip-2.mp4',
     orientation: 'landscape',
-    homeCaption: {
-      eyebrow: 'Live energy',
-      title: 'How the records land',
-      note: 'A short clip that shows the pressure and momentum carrying into the room.',
-    },
   },
   {
     title: 'Live clip 3',
@@ -255,96 +271,63 @@ export const pastShows = [];
 export const upcomingShows = [];
 
 const shortBio =
-  'Ekke is a rapper, songwriter, and multidisciplinary artist moving between Accra and Vancouver with sharp writing, dark production choices, and a live presence that carries the records off the screen and onto the stage.';
+  'Ekke (pronounced AyKay) is a rapper and songwriter working between Accra and Vancouver. Start with HDKN, featuring Bizix, or 4CAST, featuring Lil B.';
 
-const bookingSummary =
-  'Include the city, date, budget range, and a short brief so the next step is easy to make.';
-
-const bookingContact = {
-  title: bookingEmail,
-  description:
-    'For venue bookings, festival slots, media requests, or collaborations, send the core details clearly so the reply can move fast.',
-};
-
-// Signup is off while actionUrl is empty. Before setting it, read
-// https://docs.buttondown.com/building-your-subscriber-base: Buttondown says to post its embed form
-// as a plain HTML form and not with fetch, because a visitor may have to answer a CAPTCHA.
+// Signup is off while actionUrl is empty. The form posts straight to Buttondown, where the visitor
+// finishes signing up: https://docs.buttondown.com/building-your-subscriber-base
 export const newsletterConfig = {
   actionUrl: '',
   eyebrow: 'Mailing list',
-  heading: 'Join the list before the next drop lands',
-  description:
-    'Get release drops, live updates, and first notice when new music, videos, and shows are on the way.',
+  heading: 'Join the list',
+  description: 'New music, videos and shows, straight to your inbox.',
   inputLabel: 'Email address',
   placeholder: 'Enter your email',
   submitLabel: 'Join the list',
-  loadingLabel: 'Working...',
-  loadingMessage: 'Connecting to the mailing list...',
-  invalidMessage: 'Enter a valid email address before joining the list.',
-  successMessage: 'Almost there. Check your inbox to confirm your signup.',
-  errorMessage: 'That signup did not go through. Please try again.',
 };
 
 export const joinListAction = { label: newsletterConfig.submitLabel, href: '/#newsletter' };
 
-const recordsTitle = 'Four records that show what Ekke does best';
-const platformsTitle = 'Pick your platform and keep listening';
+// Text that Home and another page share.
+const hdknCard = { kicker: 'Play this first', title: featuredTrack.title };
+const hdknHeading = { eyebrow: 'Start here', title: featuredTrack.title };
+const tracksHeading = { title: 'Four to start with', description: 'All four produced by Bizix.' };
+const platformsTitle = 'Pick your app';
+const videosHeading = { eyebrow: 'Videos', title: 'Now watch it' };
+const bookingHeading = { eyebrow: 'Bookings', title: 'Book Ekke' };
 
 export const pageCopy = {
   home: {
     tabTitle: 'Ekke | Music, Videos, Live Clips',
     hero: {
       eyebrow: 'Accra | Vancouver',
-      title: 'Sharp writing, dark pressure, and a live presence that carries',
-      description:
-        'Pronounced AyKay, Ekke is a rapper, songwriter, and multidisciplinary artist building across records, videos, cyphers, and live sets. From Bizix-linked records to 4CAST featuring Lil B, the writing stays front and center.',
-      note: 'Rap-first music with a visual world that moves between Accra and Vancouver.',
+      title: "It's pronounced AyKay",
+      description: 'Ekke is a rapper and songwriter. New here? Start with HDKN.',
       actions: [
-        actions.playCatalog,
-        { label: 'Watch the vids', href: '/videos' },
-        { label: 'Press + contact', href: '/contact' },
+        { label: 'Listen', href: musicLink },
+        { label: 'Watch', href: '/videos' },
+        { label: 'Book Ekke', href: '/contact' },
       ],
-      card: {
-        kicker: 'In focus',
-        title: featuredRelease.title,
-        description: featuredRelease.description,
-      },
+      card: hdknCard,
     },
-    featured: {
-      eyebrow: featuredRelease.eyebrow,
-      title: featuredRelease.title,
-      description:
-        'The clearest record for the pressure, the chemistry, and why this release stands out.',
-    },
-    watch: {
-      eyebrow: 'Watch',
-      title: 'Watch the world take shape',
-      description:
-        'Start with HDKN, then move to CAMERAZ, 4CAST featuring Lil B, and the podcast appearance to see the music, the personality, and the visual range behind the project.',
-    },
+    featured: hdknHeading,
+    watch: videosHeading,
     live: {
-      eyebrow: 'Live proof',
-      title: 'The records hold up live too',
-      description: 'A quick look at how the music lands once it hits the room.',
-      actions: [{ label: 'See the live clips', href: '/shows' }],
+      eyebrow: 'Live',
+      title: 'Better loud',
+      actions: [{ label: 'More live clips', href: '/shows' }],
     },
     music: {
       eyebrow: 'Music',
-      title: recordsTitle,
-      description:
-        'Start with HDKN for the pressure and Bizix chemistry, then move through 4CAST, BKE, and CAMERAZ for reflection, range, and pace.',
+      ...tracksHeading,
       platformsTitle,
       platformsLabel: 'Listening platforms',
     },
     booking: {
-      eyebrow: 'Bookings',
-      title: 'Stay close to the next move',
-      description: 'Reach out directly for bookings, press, features, and real opportunities.',
+      ...bookingHeading,
       card: {
-        title: 'Performances, festivals, interviews, and collaborations',
-        description:
-          'For bookings, interviews, features, and collaborations, reach out directly with the core details and a clear next step.',
-        action: actions.contactDetails,
+        title: 'Shows, festivals, features, interviews',
+        description: 'Send the date, the city and the budget.',
+        action: { label: 'Get in touch', href: '/contact' },
       },
     },
   },
@@ -352,52 +335,32 @@ export const pageCopy = {
     tabTitle: 'Music | Ekke',
     intro: {
       eyebrow: 'Music',
-      title: recordsTitle,
-      description:
-        'Begin with HDKN for the pressure and Bizix chemistry, move to 4CAST featuring Lil B for a more reflective turn, then hit BKE and CAMERAZ for bounce, pace, and attack.',
-      note: 'If HDKN lands, the rest of this page shows how the catalog opens up from there.',
+      title: 'Press play',
+      description: 'HDKN first. Then 4CAST, BKE and CAMERAZ.',
       actions: [
-        actions.playCatalog,
+        actions.listenSpotify,
         actions.watchHdkn,
-        { label: 'Watch more vids', href: '/videos' },
+        { label: 'All videos', href: '/videos' },
       ],
-      card: {
-        kicker: 'In rotation',
-        title: featuredRelease.title,
-        description: featuredRelease.description,
-      },
+      card: hdknCard,
     },
-    featured: {
-      eyebrow: featuredRelease.eyebrow,
-      title: featuredRelease.title,
-      description:
-        'If you play one record first, make it this one. It captures the pressure, the Bizix chemistry, and the visual identity in one shot.',
-    },
-    tracks: {
-      eyebrow: 'Top tracks',
-      title: 'The four records to play first',
-      description:
-        'These four tracks cover the core of the catalog: pressure, reflection, rhythmic range, and pure momentum.',
-    },
+    featured: hdknHeading,
+    tracks: { eyebrow: 'Top tracks', ...tracksHeading },
     platforms: {
       eyebrow: 'Platforms',
       title: platformsTitle,
-      description: 'Spotify, Apple Music, SoundCloud, and YouTube are all linked here.',
       platformsLabel: 'Streaming platforms',
     },
   },
   videos: {
     tabTitle: 'Videos | Ekke',
     intro: {
-      eyebrow: 'Videos',
-      title: "The visual entry point into Ekke's world",
-      description:
-        'HDKN is the first watch. After that, move to CAMERAZ, 4CAST featuring Lil B, the podcast appearance, and the cypher for collaboration, personality, and straight bars.',
-      note: 'Together, these visuals show Ekke looking just as convincing in a rollout, a conversation, or a bars-first setting.',
+      ...videosHeading,
+      description: 'Music videos, a podcast and a cypher.',
       actions: [
         actions.watchHdkn,
-        { label: 'Open YouTube', href: getSocialLink('youtube').href },
-        { label: 'See live proof', href: '/shows' },
+        { label: 'YouTube channel', href: getSocialLink('youtube').href },
+        { label: 'Live clips', href: '/shows' },
       ],
       card: {
         kicker: featuredVideo.type,
@@ -412,29 +375,22 @@ export const pageCopy = {
     },
     support: {
       eyebrow: 'More to watch',
-      title: 'The rest of the archive shows the full scope',
-      description:
-        'These videos show Ekke from more angles: sharper collaborations, stronger presence on camera, and bars that do not need extra framing. Together, they make it clear this is a full world, not a one-off release.',
-      actions: [{ label: 'Open press info', href: '/press' }],
+      title: 'Keep watching',
+      actions: [actions.pressInfo],
     },
   },
   shows: {
     tabTitle: 'Shows | Ekke',
     intro: {
       eyebrow: 'Shows',
-      title: 'Live proof that the records carry',
-      description:
-        'These clips show Ekke bringing the same pressure, control, and presence from the records onto the stage.',
-      note: 'Watch the clips, and reach out when the fit is real.',
+      title: 'See Ekke live',
+      description: 'Clips from past sets. New dates go up here.',
       actions: [
-        actions.emailBookings,
-        actions.readPress,
-        { label: 'Contact directly', href: '/contact' },
+        { ...actions.sendEmail, label: 'Book a show' },
+        actions.pressInfo,
+        actions.contact,
       ],
-      card: {
-        kicker: 'Stage proof',
-        title: 'Live clips that show the records holding up on stage',
-      },
+      card: { kicker: 'Live', title: 'Want this at your show?' },
     },
     schedule: {
       eyebrow: 'Schedule',
@@ -442,32 +398,24 @@ export const pageCopy = {
       past: 'Past shows',
       upcoming: 'Upcoming shows',
       empty: {
-        label: 'Coming soon',
-        title: 'No public dates yet.',
-        description: 'New shows will appear here as soon as they are announced.',
+        label: 'Dates',
+        title: 'Nothing booked yet.',
+        description: 'Check back soon.',
       },
     },
-    clips: {
-      eyebrow: 'Clips',
-      title: 'Live clips that show the records working in the room',
-      description:
-        'Short performance clips that show crowd energy, command, and how the records land once they hit the room.',
-    },
+    clips: { eyebrow: 'Clips', title: 'From the stage' },
     booking: {
-      eyebrow: 'Bookings',
-      title: 'Use the live proof, then bring a clear ask',
-      description: bookingSummary,
-      contact: { label: 'Booking contact', ...bookingContact },
-      actions: [actions.emailBookings, actions.readPress],
+      ...bookingHeading,
+      contact: {
+        label: 'Booking contact',
+        title: bookingEmail,
+        description: 'Shows, festivals, features, interviews.',
+      },
+      actions: [actions.sendEmail, actions.pressInfo],
       include: {
         label: 'What to include',
-        title: 'Make the first message specific and easy to act on.',
-        points: [
-          'Event type, venue, festival, or platform',
-          'City and proposed date or date range',
-          'Budget range, timeline, and important context',
-          'Any supporting links or notes that help frame the ask',
-        ],
+        title: 'Put this in the email',
+        points: ['The event and the venue', 'City and date', 'Budget', 'Links, if you have them'],
       },
     },
   },
@@ -475,116 +423,78 @@ export const pageCopy = {
     tabTitle: 'Press | Ekke',
     intro: {
       eyebrow: 'Press',
-      title: 'The press-ready version of the project',
-      description:
-        'The clearest read on Ekke: the voice, the strongest proof points, the core bio, and the fastest way to reach out.',
-      note: 'Built for writers, curators, and bookers who need the project quickly and without filler.',
-      actions: [
-        actions.emailPress,
-        actions.watchHdkn,
-        { label: 'View contact', href: '/contact' },
-      ],
-      card: {
-        kicker: 'Fast read',
-        title: 'The core story, the essentials, and the contact point in one place',
-        description: shortBio,
-      },
+      title: 'Writing about Ekke?',
+      description: 'Bios, photos, facts and links.',
+      actions: [actions.emailPress, actions.watchHdkn, actions.contact],
+      card: { kicker: 'The short version', title: 'Ekke, in brief', description: shortBio },
     },
     visuals: {
       eyebrow: 'Visuals',
-      title: 'The strongest stills to lead with',
-      description: 'Use these when the image needs to carry as much weight as the copy.',
+      title: 'Photos',
+      description: 'Need them full size? Email us.',
     },
     facts: {
       eyebrow: 'Quick facts',
-      title: 'The essentials, without the filler',
-      description:
-        'Use these for lineup blurbs, media summaries, and fast background on the project.',
+      title: 'The basics',
       items: [
-        'Pronounced AyKay',
-        'Built between Accra and Vancouver',
-        'Rap-first writing with dark, left-field production choices',
+        'Say it "AyKay"',
+        'Accra and Vancouver',
+        'Rapper and songwriter',
+        'HDKN features Bizix',
         '4CAST features Lil B',
-        'Available for bookings, collaborations, and media opportunities',
+        'Open for shows, features and press',
       ],
     },
     bios: {
       eyebrow: 'Bios',
-      title: 'Two bio lengths, same point of view',
-      description:
-        'Use the short version for blurbs and lineups, or the fuller read when the page needs more context and detail.',
+      title: 'Copy and paste',
       items: [
-        {
-          label: 'Short bio',
-          title: 'For event pages, blurbs, and lineup copy',
-          description: shortBio,
-        },
+        { label: 'Short bio', title: 'For lineups and event pages', description: shortBio },
         {
           label: 'Medium bio',
-          title: 'For press decks, media outreach, and context-heavy pages',
+          title: 'For articles and press kits',
           description:
-            'Ekke makes rap that hits with direct writing, dark pressure, and a visual sense that gives the project real identity. Built between Accra and Vancouver, the catalog moves from Bizix-linked records like HDKN and CAMERAZ to 4CAST featuring Lil B, with the writing staying front and center throughout. Videos, cyphers, podcast appearances, and live clips all point to the same throughline: a voice with presence, control, and records that do not blur into the background.',
+            'Ekke (pronounced AyKay) is a rapper, songwriter and multidisciplinary artist working between Accra and Vancouver. The writing is direct and the production is dark and left-field, much of it by Bizix, who produced HDKN, 4CAST, BKE and CAMERAZ. HDKN also features Bizix on the mic, and 4CAST features Lil B. Ekke has appeared on the Show and Prove podcast and in a Beat Street Cypher.',
         },
       ],
     },
     quickAccess: {
       eyebrow: 'Quick access',
-      title: 'The fastest way to hear it, watch it, and reach out',
-      description: 'Use these links when someone needs the project in a few clean moves.',
+      title: 'Links',
       links: [
         actions.watchHdkn,
         { label: 'Watch 4CAST feat. Lil B', href: getVideoLink(collabVideo.videoId) },
         { label: 'Listen on SoundCloud', href: getSocialLink('soundcloud').href },
-        { label: 'Listen on Spotify', href: musicLink },
+        actions.listenSpotify,
       ],
-      actions: [actions.emailPress, actions.contactDetails],
+      actions: [actions.emailPress, actions.contact],
     },
   },
   contact: {
     tabTitle: 'Contact | Ekke',
     intro: {
       eyebrow: 'Contact',
-      title: 'Bookings, press, features, and real opportunities',
-      description:
-        'For shows, festival slots, interviews, features, and focused collaborations, reach out directly here.',
-      note: bookingSummary,
-      actions: [{ label: 'Send an email', href: `mailto:${bookingEmail}` }, actions.readPress],
-      card: { kicker: 'Direct line', ...bookingContact },
+      title: "What's the plan?",
+      description: 'Shows, features, interviews, collabs. Send an email.',
+      actions: [actions.sendEmail, actions.pressInfo],
+      card: { kicker: 'Direct line', title: bookingEmail },
     },
     prepare: {
-      eyebrow: 'Before you send it',
-      // The no-break space keeps "message" from sitting alone on a line on phones.
-      title: 'Make the first message\u00a0easy to act on',
-      description: 'The clearer the details, the faster the conversation can move.',
+      eyebrow: 'Before you hit send',
+      title: 'Give us the details',
       cards: [
         {
-          label: 'Best for',
-          title: 'Bookings, features, press, and serious collaborations',
-          description: 'Use this page when the ask is clear and there is a real next step attached.',
-          points: [
-            'Live shows, festivals, and venue bookings',
-            'Features, collaborations, and creative partnerships',
-            'Interviews, press asks, and media requests',
-          ],
+          label: 'Email about',
+          title: 'Shows, features, press, collabs',
         },
         {
           label: 'Include',
-          title: 'Put the key details in the first message.',
-          points: [
-            'Event or project type',
-            'City, venue, or platform',
-            'Target date or release window',
-            'Budget range and any important context',
-          ],
+          title: "The stuff we'll ask anyway",
+          points: ['What it is', 'Where it is', 'When it is', 'Budget'],
         },
       ],
     },
-    elsewhere: {
-      eyebrow: 'Elsewhere',
-      title: 'Follow the project where it moves',
-      description:
-        'Use these links to stay close to releases, visuals, and updates across every platform.',
-    },
+    elsewhere: { eyebrow: 'Elsewhere', title: 'Follow Ekke' },
   },
   notFound: {
     tabTitle: 'Page not found | Ekke',

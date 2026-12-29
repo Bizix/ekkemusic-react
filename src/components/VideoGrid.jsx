@@ -2,9 +2,9 @@ import React from 'react';
 import ActionLink from './ActionLink';
 import { getVideoLink, getVideoThumbnail } from './siteData';
 
-function VideoGrid({ videos, className = '' }) {
+function VideoGrid({ videos }) {
   return (
-    <div className={`video_grid ${className}`.trim()}>
+    <div className="video_grid">
       {videos.map((video) => (
         <ActionLink
           key={video.videoId}

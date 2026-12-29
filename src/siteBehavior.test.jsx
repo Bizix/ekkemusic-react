@@ -4,7 +4,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import App from './App';
-import PageIntro from './components/PageIntro';
 import {
   featuredRelease,
   featuredVideo,
@@ -36,6 +35,19 @@ const profiles = {
   youtube: 'https://www.youtube.com/@itsekke',
   apple: 'https://music.apple.com/ca/artist/ekke/1223175655?app=music&ign-mpt=uo%3D4',
 };
+
+// Read before any test turns signup on.
+const defaultSignupUrl = newsletterConfig.actionUrl;
+
+const email = `mailto:${bookingEmail}`;
+const watch = {
+  hdkn: 'https://www.youtube.com/watch?v=wfmNJaa9FYg',
+  cameraz: 'https://www.youtube.com/watch?v=jynFGRlWTBU',
+  forecast: 'https://www.youtube.com/watch?v=zVYdPjNh5VU',
+  podcast: 'https://www.youtube.com/watch?v=aubsAGgbldI',
+  cypher: 'https://www.youtube.com/watch?v=KHLK5E5Kf78',
+};
+const hdknTrack = 'https://soundcloud.com/itsekke/hdkn-feat-bizix';
 
 function HistoryControls() {
   const navigate = useNavigate();
@@ -84,7 +96,8 @@ afterEach(() => {
 test('the header Listen link opens the Spotify artist page', () => {
   renderAt('/');
 
-  expect(screen.getByRole('link', { name: headerCopy.listen })).toHaveAttribute(
+  const nav = within(screen.getByRole('navigation', { name: headerCopy.navLabel }));
+  expect(nav.getByRole('link', { name: headerCopy.listen })).toHaveAttribute(
     'href',
     spotifyArtistUrl
   );
@@ -182,15 +195,11 @@ describe('scroll position on navigation', () => {
 
 describe('mailing list signup', () => {
   const signupUrl = 'https://example.com/subscribe';
-  const successMessage = 'Almost there. Check your inbox to confirm your signup.';
   const emailBox = () => screen.getByRole('textbox', { name: newsletterConfig.inputLabel });
 
-  function openSignup() {
-    newsletterConfig.actionUrl = signupUrl;
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200 });
-    renderAt('/');
-    return { user: userEvent.setup(), fetchMock };
-  }
+  test('is off by default', () => {
+    expect(defaultSignupUrl).toBe('');
+  });
 
   test('is hidden everywhere until a signup service is set', () => {
     const home = renderAt('/');
@@ -220,71 +229,38 @@ describe('mailing list signup', () => {
     expect(emailBox().closest('#newsletter')).toBeInTheDocument();
   });
 
-  test.each(['', 'fan', 'fan@example', 'fan name@example.com'])(
-    'asks for a valid address and sends nothing for "%s"',
-    async (address) => {
-      const { user, fetchMock } = openSignup();
-
-      if (address) {
-        await user.type(emailBox(), address);
-      }
-      // Submitted directly because the browser's own check would stop the click for some of these.
-      fireEvent.submit(emailBox().form);
-
-      expect(screen.getByText(newsletterConfig.invalidMessage)).toBeInTheDocument();
-      expect(fetchMock).not.toHaveBeenCalled();
-    }
-  );
-
-  test('sends the address once, shows progress, then asks to confirm', async () => {
-    const { user, fetchMock } = openSignup();
-    let answer;
-    fetchMock.mockReturnValue(
-      new Promise((resolve) => {
-        answer = resolve;
-      })
-    );
+  test('hands the visitor to the signup service with a plain form', async () => {
+    newsletterConfig.actionUrl = signupUrl;
+    const user = userEvent.setup();
+    renderAt('/');
+    const { form } = emailBox();
 
     await user.type(emailBox(), 'fan@example.com');
-    await user.click(screen.getByRole('button', { name: newsletterConfig.submitLabel }));
-
-    expect(screen.getByText(newsletterConfig.loadingMessage)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: newsletterConfig.loadingLabel })).toBeDisabled();
-    expect(screen.queryByText(successMessage)).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, request] = fetchMock.mock.calls[0];
-    expect(url).toBe(signupUrl);
-    expect(request.method).toBe('POST');
-    // no-cors would hide a rejection.
-    expect(request.mode).not.toBe('no-cors');
-    expect(Object.fromEntries(request.body)).toEqual({
+    expect(form).toHaveAttribute('action', signupUrl);
+    expect(form).toHaveAttribute('method', 'post');
+    expect(Object.fromEntries(new FormData(form))).toEqual({
       email: 'fan@example.com',
       tag: 'website',
       embed: '1',
     });
-
-    answer({ ok: true, status: 200 });
-    expect(await screen.findByText(successMessage)).toBeInTheDocument();
-    expect(emailBox()).toHaveValue('');
-    expect(screen.getByRole('button', { name: newsletterConfig.submitLabel })).toBeEnabled();
+    expect(
+      within(form).getByRole('button', { name: newsletterConfig.submitLabel })
+    ).toHaveAttribute('type', 'submit');
+    // True means nothing on the page stops the browser from sending the form itself.
+    expect(fireEvent.submit(form)).toBe(true);
   });
 
-  test.each([
-    ['the service rejects it', (mock) => mock.mockResolvedValue({ ok: false, status: 400 })],
-    ['the network fails', (mock) => mock.mockRejectedValue(new TypeError('Failed to fetch'))],
-  ])('says the signup failed and keeps the address when %s', async (reason, fail) => {
-    const { user, fetchMock } = openSignup();
-    fail(fetchMock);
+  test('needs a valid email address', async () => {
+    newsletterConfig.actionUrl = signupUrl;
+    const user = userEvent.setup();
+    renderAt('/');
 
-    await user.type(emailBox(), 'fan@example.com');
-    await user.click(screen.getByRole('button', { name: newsletterConfig.submitLabel }));
-
-    expect(
-      await screen.findByText('That signup did not go through. Please try again.')
-    ).toBeInTheDocument();
-    expect(screen.queryByText(successMessage)).not.toBeInTheDocument();
-    expect(emailBox()).toHaveValue('fan@example.com');
-    expect(screen.getByRole('button', { name: newsletterConfig.submitLabel })).toBeEnabled();
+    expect(emailBox()).toBeInvalid();
+    await user.type(emailBox(), 'fan');
+    expect(emailBox()).toBeInvalid();
+    await user.type(emailBox(), '@example.com');
+    expect(emailBox()).toBeValid();
+    expect(emailBox().form).not.toHaveAttribute('novalidate');
   });
 });
 
@@ -423,9 +399,7 @@ test('every live clip carries its own caption', () => {
 
   const home = renderAt('/');
   expect(captions(home.container)).toEqual(
-    liveClips
-      .filter((clip) => clip.homeCaption)
-      .map(({ path, homeCaption: { eyebrow, title, note } }) => [path, eyebrow + title + note])
+    liveClips.slice(0, 2).map((clip) => [clip.path, clip.title])
   );
 });
 
@@ -451,44 +425,185 @@ test('the bookings card has no label of its own', () => {
   expect(container.querySelector('#newsletter .booking_card :is(span, .eyebrow)')).toBeNull();
 });
 
-test('a page heading keeps hyphenated words on one line without changing the text', () => {
-  const copy = { ...pageCopy.press.intro, title: 'A well-known test heading' };
-  render(
-    <MemoryRouter>
-      <PageIntro copy={copy} />
-    </MemoryRouter>
-  );
-
-  const heading = screen.getByRole('heading', { level: 1 });
-  expect(heading.textContent).toBe(copy.title);
-  expect(within(heading).getByText('well-known')).toHaveClass('nowrap');
-});
-
-// The copy rewrite replaces this block.
+// Exact approved words for the menus, every page's opening, main buttons and bios, the search result
+// text and a sample of other lines. The other tests read their text from siteData.js.
 describe('approved wording', () => {
+  const textAndHref = (links) => links.map((link) => [link.textContent, link.getAttribute('href')]);
+
+  test('the header and footer menus name the page they open', () => {
+    renderAt('/');
+    const menu = (name) =>
+      textAndHref(within(screen.getByRole('navigation', { name })).getAllByRole('link'));
+    const pages = [
+      ['Music', '/music'],
+      ['Videos', '/videos'],
+      ['Shows', '/shows'],
+      ['Press', '/press'],
+      ['Contact', '/contact'],
+    ];
+
+    expect(menu(headerCopy.navLabel)).toEqual([
+      ['Home', '/'],
+      ...pages,
+      ['Listen', spotifyArtistUrl],
+    ]);
+    expect(menu(footerCopy.navLabel)).toEqual(pages);
+  });
+
   test.each([
-    ['/', 'Reach out directly for bookings, press, features, and real opportunities.'],
-    ['/', 'See the live clips'],
     [
       '/',
-      'Get release drops, live updates, and first notice when new music, videos, and shows are on the way.',
+      "It's pronounced AyKay",
+      'Ekke is a rapper and songwriter. New here? Start with HDKN.',
+      [
+        ['Listen', spotifyArtistUrl],
+        ['Watch', '/videos'],
+        ['Book Ekke', '/contact'],
+        ['Play HDKN', hdknTrack],
+        ['Watch the video', watch.hdkn],
+        ['More live clips', '/shows'],
+        ['Get in touch', '/contact'],
+      ],
     ],
-    ['/music', 'Spotify, Apple Music, SoundCloud, and YouTube are all linked here.'],
+    [
+      '/music',
+      'Press play',
+      'HDKN first. Then 4CAST, BKE and CAMERAZ.',
+      [
+        ['Listen on Spotify', spotifyArtistUrl],
+        ['Watch HDKN', watch.hdkn],
+        ['All videos', '/videos'],
+        ['Play HDKN', hdknTrack],
+        ['Watch the video', watch.hdkn],
+      ],
+    ],
     [
       '/videos',
-      'HDKN is the first watch. After that, move to CAMERAZ, 4CAST featuring Lil B, the podcast appearance, and the cypher for collaboration, personality, and straight bars.',
+      'Now watch it',
+      'Music videos, a podcast and a cypher.',
+      [
+        ['Watch HDKN', watch.hdkn],
+        ['YouTube channel', profiles.youtube],
+        ['Live clips', '/shows'],
+        ['Press info', '/press'],
+      ],
     ],
-    ['/shows', 'Watch the clips, and reach out when the fit is real.'],
+    [
+      '/shows',
+      'See Ekke live',
+      'Clips from past sets. New dates go up here.',
+      [
+        ['Book a show', email],
+        ['Press info', '/press'],
+        ['Contact', '/contact'],
+        ['Send an email', email],
+        ['Press info', '/press'],
+      ],
+    ],
+    [
+      '/press',
+      'Writing about Ekke?',
+      'Bios, photos, facts and links.',
+      [
+        ['Email for press', email],
+        ['Watch HDKN', watch.hdkn],
+        ['Contact', '/contact'],
+        ['Email for press', email],
+        ['Contact', '/contact'],
+      ],
+    ],
+    [
+      '/contact',
+      "What's the plan?",
+      'Shows, features, interviews, collabs. Send an email.',
+      [
+        ['Send an email', email],
+        ['Press info', '/press'],
+      ],
+    ],
+  ])('%s opens with "%s"', (path, heading, intro, buttons) => {
+    const { container } = renderAt(path);
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(heading);
+    expect(screen.getByText(intro)).toBeInTheDocument();
+    expect(textAndHref([...container.querySelectorAll('main .button')])).toEqual(buttons);
+  });
+
+  test.each([
+    ['/', 'All four produced by Bizix.'],
+    ['/', 'Send the date, the city and the budget.'],
+    ['/', 'New music, videos and shows, straight to your inbox.'],
+    ['/music', 'They not skibidi.'],
+    ['/videos', 'Episode 4, with Shyang and Gold Kid.'],
+    ['/shows', 'Nothing booked yet.'],
     ['/shows', 'Live clip 1'],
     ['/shows', 'Live clip 2'],
     ['/shows', 'Live clip 3'],
     ['/shows', 'Live clip 4'],
+    ['/press', 'Need them full size? Email us.'],
+    ['/contact', 'Give us the details'],
   ])('%s says "%s"', (path, text) => {
     newsletterConfig.actionUrl = 'https://example.com/subscribe';
     renderAt(path);
 
     expect(screen.getByText(text)).toBeInTheDocument();
   });
+
+  test('the press page carries both bios', () => {
+    const { container } = renderAt('/press');
+    const bios = [
+      ['Short bio', 'Ekke (pronounced AyKay) is a rapper and songwriter working between Accra and Vancouver. Start with HDKN, featuring Bizix, or 4CAST, featuring Lil B.'],
+      [
+        'Medium bio',
+        'Ekke (pronounced AyKay) is a rapper, songwriter and multidisciplinary artist working between Accra and Vancouver. The writing is direct and the production is dark and left-field, much of it by Bizix, who produced HDKN, 4CAST, BKE and CAMERAZ. HDKN also features Bizix on the mic, and 4CAST features Lil B. Ekke has appeared on the Show and Prove podcast and in a Beat Street Cypher.',
+      ],
+    ];
+
+    expect(
+      bios.map(([label]) => [
+        label,
+        within(container).getByText(label).closest('article').querySelector('p').textContent,
+      ])
+    ).toEqual(bios);
+  });
+
+  test('search results describe the site', () => {
+    const page = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
+
+    expect(page.querySelector('meta[name="description"]').content).toBe(
+      'Ekke (pronounced AyKay) is a rapper and songwriter between Accra and Vancouver. Music, videos, live clips and booking.'
+    );
+  });
+
+  test.each(['/', '/music'])('%s says who made HDKN beside the song, not in the top card', (path) => {
+    const { container } = renderAt(path);
+
+    expect(screen.getAllByText('Bizix made the beat, then got on it.')).toHaveLength(2);
+    expect(container.querySelector('.hero_visual_copy').textContent).toBe(
+      'Play this firstHDKN (feat. Bizix)'
+    );
+    expect(container.querySelector('.hero_visual_copy p')).toBeNull();
+  });
+
+  test('the contact page lists only what to include', () => {
+    renderAt('/contact');
+
+    expect(
+      within(screen.getByRole('main')).getAllByRole('listitem').map((item) => item.textContent)
+    ).toEqual(['What it is', 'Where it is', 'When it is', 'Budget']);
+  });
+
+  test.each(['/', '/music', '/videos', '/shows', '/press', '/contact'])(
+    '%s has none of the retired phrases',
+    (path) => {
+      newsletterConfig.actionUrl = 'https://example.com/subscribe';
+      const { container } = renderAt(path);
+
+      expect(container).not.toHaveTextContent(
+        /pressure|presence|proof|the records|the project|the world of|in the room|chemistry|locked in|real opportunities/i
+      );
+    }
+  );
 });
 
 test.each(['/', '/music', '/videos', '/shows', '/press', '/contact'])(
@@ -542,9 +657,6 @@ test.each(['/', '/music'])('%s shows the featured release', (path) => {
   const block = within(container.querySelector('.feature_split-featured'));
   expect(block.getByRole('img')).toBeInTheDocument();
   expect(block.getByText(featuredRelease.description)).toBeInTheDocument();
-  expect(block.getAllByRole('listitem').map((item) => item.textContent)).toEqual(
-    featuredRelease.points
-  );
 });
 
 test.each([
@@ -643,15 +755,6 @@ test.each(Object.keys(pageHeadings))(
   }
 );
 
-const email = `mailto:${bookingEmail}`;
-const watch = {
-  hdkn: 'https://www.youtube.com/watch?v=wfmNJaa9FYg',
-  cameraz: 'https://www.youtube.com/watch?v=jynFGRlWTBU',
-  forecast: 'https://www.youtube.com/watch?v=zVYdPjNh5VU',
-  podcast: 'https://www.youtube.com/watch?v=aubsAGgbldI',
-  cypher: 'https://www.youtube.com/watch?v=KHLK5E5Kf78',
-};
-const hdknTrack = 'https://soundcloud.com/itsekke/hdkn-feat-bizix';
 const featuredActions = [hdknTrack, watch.hdkn];
 const tracks = [
   hdknTrack,

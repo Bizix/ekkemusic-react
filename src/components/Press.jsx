@@ -18,13 +18,13 @@ function Press() {
   return (
     <section className="page">
       <PageIntro copy={copy.intro} actionsClassName="press_intro_actions">
-        <HeroCard card={copy.intro.card} imageId="liveCloseup" />
+        <HeroCard card={copy.intro.card} imageId="pressHero" />
       </PageIntro>
 
       <div className="content_frame section_shell">
         <SectionHeading copy={copy.visuals} className={wideHeading} />
         <div className="press_visual_split">
-          {['daylight', 'livePrimary'].map((id) => (
+          {['pressLeft', 'pressRight'].map((id) => (
             <div className="feature_media" key={id}>
               <Photo id={id} size="pair" />
             </div>

@@ -9,7 +9,7 @@ function pauseOtherClips(event) {
   });
 }
 
-function LiveClipCard({ clip, caption = { title: clip.title } }) {
+function LiveClipCard({ clip }) {
   return (
     <article className="live_clip_card">
       <video
@@ -27,9 +27,7 @@ function LiveClipCard({ clip, caption = { title: clip.title } }) {
         {clipFallback}
       </video>
       <div className="clip_copy">
-        {caption.eyebrow ? <span>{caption.eyebrow}</span> : null}
-        <strong>{caption.title}</strong>
-        {caption.note ? <p>{caption.note}</p> : null}
+        <strong>{clip.title}</strong>
       </div>
     </article>
   );

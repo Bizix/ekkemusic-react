@@ -16,7 +16,7 @@ function Music() {
   return (
     <section className="page">
       <PageIntro copy={copy.intro} actionsClassName="music_intro_actions">
-        <HeroCard card={copy.intro.card} imageId="heroSupport" />
+        <HeroCard card={copy.intro.card} imageId="musicHero" />
       </PageIntro>
 
       <div className="content_frame section_shell feature_section">

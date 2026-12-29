@@ -1,47 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { newsletterConfig } from './siteData';
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 function NewsletterForm() {
-  const [email, setEmail] = useState('');
-  const [state, setState] = useState({ status: 'idle', message: '' });
-  const isLoading = state.status === 'loading';
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-
-    if (!emailPattern.test(email)) {
-      setState({ status: 'error', message: newsletterConfig.invalidMessage });
-      return;
-    }
-
-    setState({ status: 'loading', message: newsletterConfig.loadingMessage });
-
-    try {
-      const response = await fetch(newsletterConfig.actionUrl, {
-        method: 'POST',
-        body: new URLSearchParams({ email, tag: 'website', embed: '1' }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Signup rejected with status ${response.status}`);
-      }
-
-      setState({ status: 'success', message: newsletterConfig.successMessage });
-      setEmail('');
-    } catch {
-      setState({ status: 'error', message: newsletterConfig.errorMessage });
-    }
-  }
-
   return (
     <div className="newsletter_shell">
       <div className="eyebrow">{newsletterConfig.eyebrow}</div>
       <h3>{newsletterConfig.heading}</h3>
       <p className="newsletter_description">{newsletterConfig.description}</p>
 
-      <form className="newsletter_form" onSubmit={handleSubmit}>
+      <form className="newsletter_form" action={newsletterConfig.actionUrl} method="post">
         <label className="newsletter_label" htmlFor="home-email">
           <span className="sr_only">{newsletterConfig.inputLabel}</span>
           <input
@@ -51,27 +18,15 @@ function NewsletterForm() {
             name="email"
             autoComplete="email"
             placeholder={newsletterConfig.placeholder}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            required
           />
         </label>
-        <button
-          className="button button-primary newsletter_button"
-          type="submit"
-          disabled={isLoading}
-        >
-          {isLoading ? newsletterConfig.loadingLabel : newsletterConfig.submitLabel}
+        <input type="hidden" name="tag" value="website" />
+        <input type="hidden" name="embed" value="1" />
+        <button className="button button-primary newsletter_button" type="submit">
+          {newsletterConfig.submitLabel}
         </button>
       </form>
-
-      {state.message ? (
-        <p
-          className={`newsletter_status newsletter_status-${state.status}`}
-          aria-live="polite"
-        >
-          {state.message}
-        </p>
-      ) : null}
     </div>
   );
 }

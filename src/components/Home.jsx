@@ -23,7 +23,6 @@ const { home: copy } = pageCopy;
 
 function Home() {
   usePageTitle(copy.tabTitle);
-  const homepageClips = liveClips.filter((clip) => clip.homeCaption);
 
   return (
     <div className="page">
@@ -33,8 +32,7 @@ function Home() {
             <div className="eyebrow">{copy.hero.eyebrow}</div>
             <h1>{copy.hero.title}</h1>
             <p className="lead">{copy.hero.description}</p>
-            <p className="hero_subcopy">{copy.hero.note}</p>
-            <ActionRow actions={copy.hero.actions} className="hero_cta_row" />
+            <ActionRow actions={copy.hero.actions} className="hero_cta_row home_intro_actions" />
           </div>
 
           <HeroCard card={copy.hero.card} imageId="hero" />
@@ -42,7 +40,7 @@ function Home() {
       </section>
 
       <section className="content_frame section_shell feature_section">
-        <SectionHeading copy={copy.featured} centered={false} />
+        <SectionHeading copy={copy.featured} />
         <FeaturedRelease />
       </section>
 
@@ -51,10 +49,7 @@ function Home() {
           copy={copy.watch}
           className="section_heading-watch"
         />
-        <VideoGrid
-          videos={[featuredVideo, ...supportingVideos.slice(0, 3)]}
-          className="video_grid-home"
-        />
+        <VideoGrid videos={[featuredVideo, ...supportingVideos.slice(0, 3)]} />
       </section>
 
       <section className="content_frame section_shell">
@@ -63,8 +58,8 @@ function Home() {
           className="section_heading-live section_heading-live-home"
         />
         <div className="live_clip_grid live_clip_grid-home">
-          {homepageClips.map((clip) => (
-            <LiveClipCard key={clip.path} clip={clip} caption={clip.homeCaption} />
+          {liveClips.slice(0, 2).map((clip) => (
+            <LiveClipCard key={clip.path} clip={clip} />
           ))}
         </div>
         <ActionRow actions={copy.live.actions} className="live_archive_cta" primaryCount={0} />

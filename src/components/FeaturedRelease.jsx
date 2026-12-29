@@ -12,11 +12,6 @@ function FeaturedRelease() {
 
       <div className="feature_body">
         <p className="lead feature_lead">{featuredRelease.description}</p>
-        <ul className="bullet_list">
-          {featuredRelease.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
         <ActionRow actions={featuredRelease.actions} primaryCount={2} />
       </div>
     </div>

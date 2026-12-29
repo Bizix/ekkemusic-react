@@ -56,7 +56,7 @@ Headline styling comes from the `.page h1`, `.page h2` and `.page h3` rules.
 - Use `'Avenir Next Condensed', 'Arial Narrow', sans-serif` for `h1`, `h2`, and `h3`
 - Keep headline line-height tight: `0.95`
 - Keep headline tracking slightly compressed: `letter-spacing: -0.03em`
-- Favor short, punchy headings with width limits so they wrap into dramatic blocks
+- Favor short, punchy headings, and let width limits wrap the longer ones into dramatic blocks
 - Body copy should stay readable and spacious:
   - `.lead` uses `line-height: 1.75` and muted color
   - standard paragraph copy usually sits between `1.45` and `1.7`
@@ -69,6 +69,18 @@ Two small-label patterns exist:
 - `span`/`.kicker` labels inside cards and media blocks
 
 Use these consistently. New sections on secondary pages should almost always start with an eyebrow.
+
+## Copy Voice
+
+All text lives in `src/components/siteData.js`, except the title and description in `index.html`.
+
+- Say it once, short, then get out of the way of the music.
+- Use names and facts instead of adjectives: who produced it, who is on it, where to press play.
+- Most headings need no paragraph under them.
+- Write in the third person, so press can copy it.
+- Do not bring back "pressure", "presence", "proof", "the records", "the project", "the world of", "in the room", "chemistry", "locked in" or "real opportunities".
+
+The owner approves all wording, so ask before changing or adding any.
 
 ## Layout System
 
@@ -119,7 +131,7 @@ Desktop behavior:
 - copy column is vertically centered and tall enough to feel like a landing section
 - hero background adds extra glow via `::before`
 - CTA row is horizontal and compact
-- supporting visual card is not decorative-only; it contains image + caption copy
+- supporting visual card is not decorative-only; it contains an image plus a short label and title
 
 What matters:
 
@@ -139,7 +151,8 @@ Desktop behavior:
 - heading sits above the split
 - media and text use a weighted two-column split
 - image is large and confident
-- bullets and CTA give the section utility, not just atmosphere
+- one line of text and two CTAs sit beside the image, centered on its height
+- the wide crop of a tall photo keeps the whole head in frame
 
 ### 3. Watch / Live / Music Sections
 
@@ -167,8 +180,9 @@ Reference:
 Desktop behavior:
 
 - centered intro
-- two-column grid below
+- two-column grid below, or one centered card while signup is off
 - both cards stretch to equal height
+- signup is a plain form that hands the visitor to Buttondown to finish
 - CTA sits at the bottom of the booking card
 
 This is a good model for contact, press CTA, booking, newsletter, or inquiry sections elsewhere.
@@ -182,7 +196,7 @@ Primary mobile breakpoints in `src/styles/index.css`:
 
 ### Tablet / Narrow Desktop (`<=1100px`)
 
-- most multi-column layouts collapse to one column
+- most multi-column layouts collapse to one column; video cards stay in two
 - headline max-width restrictions are relaxed
 - hero copy no longer forces large viewport height
 
@@ -212,16 +226,13 @@ When updating secondary pages, preserve this same simplification pattern.
 
 ### Section Intro Recipe
 
-Use the `SectionHeading` component, which is centered unless given `centered={false}`.
+Use the `SectionHeading` component, which is always centered.
 Best default for secondary pages:
 
 - `section_shell`
-- `section_heading section_heading-centered` when the section is promotional, media-led, or top-level
 - `eyebrow`
 - `h2`
-- short support paragraph
-
-Use left-aligned intros only when the section is more informational or utility-first.
+- a short support line only when it adds a fact
 
 ### Feature Split Recipe
 
@@ -230,12 +241,15 @@ Use for lead album, lead video, standout press asset, or major contact CTA.
 
 - left: `.feature_media`
 - right: `.feature_body`
-- include eyebrow, `h2`, lead paragraph, and CTA row
+- include eyebrow, `h2`, one lead line, and CTA row
 
 ### Card Grid Recipe
 
 Use `.card_grid`, `.info_card`, `.track_card`, `.live_clip_card`, or `.video_card` patterns before adding new card systems.
 The components are `TrackGrid`, `InfoCard`, `LiveClipCard` and `VideoGrid`, and photos go through `Photo`.
+
+Each photo is saved at up to 1080, 720 and 480 pixels wide in `public/images/2026-refresh/`, with no camera or location data.
+A video card's `thumbnailCrop` in `siteData.js` keeps bars, borders and lettering in the thumbnail clear of the text.
 
 Shared card rules:
 
@@ -243,7 +257,7 @@ Shared card rules:
 - tinted surface
 - visible border
 - internal spacing around `0.8rem` to `1.25rem`
-- label first, strong headline second, muted support copy third
+- label first, strong headline second, one short muted line third
 
 ### Pill Row Recipe
 
@@ -284,12 +298,12 @@ Shared headline width rules are a starting point, not a hard law.
 
 ### Archive / Toggle Recipe
 
-When a section naturally has two states, such as `Upcoming` vs `Previous Shows`, prefer a simple segmented toggle inside the same shell over duplicating the section or stacking multiple archives.
+When a section naturally has two states, such as `Upcoming shows` and `Past shows`, prefer a simple segmented toggle inside the same shell over duplicating the section or stacking multiple archives.
 
 - Default to the user-priority view, not necessarily the historical one
-- For `/shows`, that means defaulting to `Upcoming`
-- Show the toggle only while both views exist; `/shows` hides it until `pastShows` has an entry
-- Empty states should be short and public-facing, such as `TBA` and `Check back soon`, rather than internal explanations about placeholder content
+- For `/shows`, that means defaulting to `Upcoming shows`
+- Show the toggle only when there is a second view; `/shows` hides it until `pastShows` has an entry
+- Empty states should be short and public-facing, such as `Nothing booked yet.` and `Check back soon.`, rather than internal explanations about placeholder content
 - Keep the section label minimal. A small eyebrow like `Schedule` is often enough once the toggle itself explains the available views
 
 ### Inquiry / Conversion Recipe
@@ -297,7 +311,7 @@ When a section naturally has two states, such as `Upcoming` vs `Previous Shows`,
 When a lower-page section is supposed to convert interest into outreach:
 
 - keep one card focused on the direct action: contact details + primary CTA
-- use the second card for support content like `What to include`, `Best for`, or `Who this is for`
+- use the second card for support content like `What to include`, `Email about`, or `Include`
 - avoid internal or admin-facing copy that explains how unfinished content will be updated later
 
 The section should help a visitor decide whether to reach out and what to send, not explain the page-building process.
@@ -319,7 +333,6 @@ Current file: `src/components/Music.jsx`
 - should keep feature content feeling more campaign-like than archive-like
 - platform area should match the home music section spacing and centering treatment
 - lesson learned: intro CTA rows may need a route-specific class to hold three buttons on one desktop row while still expanding wider on mobile
-- lesson learned: the platforms heading can require a wider max-width so the title lands in two lines instead of an awkward three-line stack
 
 ### Videos
 
@@ -337,10 +350,10 @@ Current file: `src/components/Shows.jsx`
 
 - clips section already shares strong DNA with home live
 - archive and booking sections can become more editorial and centered in their intros
-- page should feel like live-proof and booking momentum, not just a schedule dump
-- lesson learned: the schedule/archive area works better as a toggle between `Upcoming` and `Previous Shows` than as a single past-shows list
-- lesson learned: default the schedule view to the user-priority state, which is `Upcoming`, not `Previous Shows`
-- lesson learned: empty upcoming states should use concise public-facing copy like `TBA` / `Check back soon`
+- page should feel like live energy and booking momentum, not just a schedule dump
+- lesson learned: the schedule/archive area works better as a toggle between `Upcoming shows` and `Past shows` than as a single past-shows list
+- lesson learned: default the schedule view to the user-priority state, which is `Upcoming shows`, not `Past shows`
+- lesson learned: empty upcoming states should use concise public-facing copy like `Nothing booked yet.` and `Check back soon.`
 - lesson learned: the schedule section does not need a full headline block once the toggle is present; a small eyebrow like `Schedule` is enough
 - lesson learned: live clips may need a non-zero preview timestamp so the poster frame is not blank
 - lesson learned: the bottom booking section works best as a conversion area: contact on one side, `What to include` guidance on the other
@@ -356,7 +369,6 @@ Current file: `src/components/Press.jsx`
 - bio, facts, and links should remain card-based and high-contrast
 - press visuals should feel curated, not merely placed side by side
 - lesson learned: the hero CTA row needs the same route-specific desktop/mobile button sizing pattern used on music and videos
-- lesson learned: long centered headings in visuals, bios, and quick-access sections often need a wider width preset
 - lesson learned: do not reuse the same image in the hero and the very next visuals section
 - lesson learned: lower CTA rows can need their own mobile stacking rule, not just the hero CTA override
 - lesson learned: quick-access CTA rows at the bottom of a page should be reviewed independently on mobile; they may need their own full-width stack even if the hero buttons are already fixed
@@ -370,7 +382,7 @@ Current file: `src/components/Contact.jsx`
 - social links should keep pill styling and center cleanly on mobile
 - lesson learned: the hero CTA row also needs the route-specific desktop/mobile button sizing treatment
 - lesson learned: avoid repeating the same contact payload in the hero and the very next card block
-- lesson learned: supporting cards should explain `Best for` and `Include`, not restate the same email and note
+- lesson learned: supporting cards should explain `Email about` and `Include`, not restate the same email and note, or repeat a card's title as bullets
 - lesson learned: contact platform pills should include icons, matching the existing site pattern
 - lesson learned: use a different hero image from press so the two routes feel distinct at first glance
 - lesson learned: if platform/social pills show icons elsewhere in the site, the contact route should not fall back to text-only versions
@@ -414,7 +426,7 @@ When updating the secondary pages, follow these rules:
 - using default YouTube chrome as the first thing users see inside a narrow hero-side card
 - repeating a featured-video section directly below a hero that already presents the same video interactively
 - defaulting a shows archive to the historical view when visitors are more likely looking for upcoming dates
-- using long placeholder explanations where a short `TBA` or `Check back soon` message would do
+- using long placeholder explanations where a short message like `Check back soon.` would do
 - duplicating the same hero/contact payload in consecutive sections
 - reusing the same hero image across neighboring routes without a strong reason
 - omitting platform icons on one route when the same pill pattern includes them elsewhere

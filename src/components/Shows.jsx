@@ -18,7 +18,7 @@ function Shows() {
   return (
     <section className="page">
       <PageIntro copy={copy.intro} actionsClassName="shows_intro_actions">
-        <HeroCard card={copy.intro.card} imageId="livePrimary" />
+        <HeroCard card={copy.intro.card} imageId="showsHero" />
       </PageIntro>
 
       <div className="content_frame section_shell">
