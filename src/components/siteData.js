@@ -1,5 +1,4 @@
-export const musicLink =
-  'https://songwhip.com/artist/ekke?fbclid=IwAR2e3HppUviP0UTOST9uu17WN530BrsC7pzWhqbJ1mZ7lP-edjtQZxpPIuQ';
+export const musicLink = 'https://open.spotify.com/artist/5PLFMpk4XHu8rdpKu4dIta';
 
 export const socialLinks = [
   {
@@ -23,7 +22,7 @@ export const socialLinks = [
   {
     id: 'spotify',
     label: 'Spotify',
-    href: 'https://open.spotify.com/artist/5PLFMpk4XHu8rdpKu4dIta',
+    href: musicLink,
     icon: 'spotify',
   },
   {
@@ -45,48 +44,79 @@ export const navItems = [
   { to: '/music', label: 'Music' },
   { to: '/videos', label: 'Videos' },
   { to: '/shows', label: 'Shows' },
-  { to: '/merch', label: 'Merch', disabled: true },
   { to: '/press', label: 'Press' },
   { to: '/contact', label: 'Contact' },
 ];
 
-export const imageAssignments = [
+const baseImages = [
   {
     id: 'hero',
     src: '/images/2026-refresh/neon-portrait-blue.jpg',
+    width: 1080,
+    height: 1349,
     alt: 'Ekke posed in front of a bright neon sign.',
   },
   {
     id: 'heroSupport',
     src: '/images/2026-refresh/neon-window-reflection.jpg',
+    width: 1080,
+    height: 1349,
     alt: 'Ekke framed by a glowing neon window reflection.',
   },
   {
     id: 'featured',
     src: '/images/2026-refresh/neon-window-reflection.jpg',
+    width: 1080,
+    height: 1349,
     alt: 'Ekke turning away from a glowing neon storefront window.',
   },
   {
     id: 'daylight',
     src: '/images/2026-refresh/daylight-portrait-cream.jpg',
+    width: 1080,
+    height: 1350,
     alt: 'Ekke standing in a bright all-cream outfit outdoors.',
   },
   {
     id: 'livePrimary',
     src: '/images/2026-refresh/live-stage-point.jpg',
+    width: 1080,
+    height: 1349,
     alt: 'Ekke performing on stage and pointing into the crowd.',
   },
   {
     id: 'liveSecondary',
     src: '/images/2026-refresh/live-mic-purple.jpg',
+    width: 897,
+    height: 1119,
     alt: 'Ekke holding a microphone under purple stage lighting.',
   },
   {
     id: 'liveCloseup',
     src: '/images/2026-refresh/live-closeup-red.jpg',
+    width: 897,
+    height: 1119,
     alt: 'Ekke performing close to the camera under red and pink lighting.',
   },
 ];
+
+// Each photo also exists as <name>-480.jpg and <name>-720.jpg next to the original.
+export const imageAssignments = baseImages.map((image) => {
+  const name = image.src.replace('.jpg', '');
+
+  return {
+    ...image,
+    srcSet: `${name}-480.jpg 480w, ${name}-720.jpg 720w, ${image.src} ${image.width}w`,
+  };
+});
+
+// Just over the widest rendered width, so the browser never stretches a smaller photo.
+export const imageSizes = {
+  large: '(max-width: 1100px) calc(100vw - 3rem), 600px',
+  card: '(max-width: 1100px) calc(100vw - 3rem), 230px',
+  // Two side by side at every width; 230px covers the height crop on phones.
+  pair: '(max-width: 1100px) max(50vw, 230px), 600px',
+};
 
 export const heroData = {
   eyebrow: 'Accra | Vancouver',
@@ -141,12 +171,15 @@ export const featuredRelease = {
   ],
 };
 
+// thumbnailCrop hides what is baked into a thumbnail: 'widescreen' black bars, 'framed' a white
+// border, 'full' nothing.
 export const youtubeVideos = [
   {
     id: 'hdkn-video',
     title: 'HDKN',
     href: 'https://www.youtube.com/watch?v=wfmNJaa9FYg',
     videoId: 'wfmNJaa9FYg',
+    thumbnailCrop: 'widescreen',
     type: 'MV',
     featured: true,
     note: 'The visual that sets the tone fastest: dark, tense, and fully locked into the world of the record.',
@@ -157,6 +190,7 @@ export const youtubeVideos = [
     title: 'CAMERAZ',
     href: 'https://www.youtube.com/watch?v=jynFGRlWTBU',
     videoId: 'jynFGRlWTBU',
+    thumbnailCrop: 'framed',
     type: 'MV',
     featured: false,
     note: 'A faster, more aggressive visual that pushes the pace up and keeps the Bizix connection moving.',
@@ -167,6 +201,7 @@ export const youtubeVideos = [
     title: '4CAST feat. Lil B',
     href: 'https://www.youtube.com/watch?v=zVYdPjNh5VU',
     videoId: 'zVYdPjNh5VU',
+    thumbnailCrop: 'full',
     type: 'COLLAB',
     featured: false,
     note: "A collaboration piece with wider reach, anchored by Ekke's writing and presence at the center of it.",
@@ -177,6 +212,7 @@ export const youtubeVideos = [
     title: 'Show and Prove Podcast',
     href: 'https://www.youtube.com/watch?v=aubsAGgbldI',
     videoId: 'aubsAGgbldI',
+    thumbnailCrop: 'full',
     type: 'CONVO',
     featured: false,
     note: 'A conversation-led watch for people who want more voice, personality, and context around the artist.',
@@ -187,12 +223,17 @@ export const youtubeVideos = [
     title: 'Cypher appearance',
     href: 'https://www.youtube.com/watch?v=KHLK5E5Kf78',
     videoId: 'KHLK5E5Kf78',
+    thumbnailCrop: 'full',
     type: 'Bars first',
     featured: false,
     note: 'For listeners who want the bars with no extra framing. Straight proof of pen, delivery, and presence.',
     related: 'Cypher',
   },
 ];
+
+export function getVideoThumbnail(videoId) {
+  return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+}
 
 export const topTracks = [
   {
@@ -228,86 +269,51 @@ export const topTracks = [
 export const liveClips = [
   {
     id: 'live-clip-1',
-    title: 'Stage proof 01',
+    title: 'Live clip 1',
     path: '/videos/live/ekke-live-clip-1.mp4',
     orientation: 'landscape',
     startAt: 0.1,
-    performanceDate: 'Date TBC',
-    note: 'Performance date will be updated once confirmed.',
-    showId: 'show-1',
+    homeCaption: {
+      eyebrow: 'Stage proof',
+      title: 'Control and presence',
+      note: 'A quick look at the command, pace, and focus behind the live set.',
+    },
   },
   {
     id: 'live-clip-2',
-    title: 'Stage proof 02',
+    title: 'Live clip 2',
     path: '/videos/live/ekke-live-clip-2.mp4',
     orientation: 'landscape',
-    performanceDate: 'Date TBC',
-    note: 'Performance date will be updated once confirmed.',
-    showId: 'show-2',
+    homeCaption: {
+      eyebrow: 'Live energy',
+      title: 'How the records land',
+      note: 'A short clip that shows the pressure and momentum carrying into the room.',
+    },
   },
   {
     id: 'live-clip-3',
-    title: 'Stage proof 03',
+    title: 'Live clip 3',
     path: '/videos/live/ekke-live-clip-3.mp4',
     orientation: 'landscape',
-    performanceDate: 'Date TBC',
-    note: 'Performance date will be updated once confirmed.',
-    showId: 'show-3',
   },
   {
     id: 'live-clip-4',
-    title: 'Stage proof 04',
+    title: 'Live clip 4',
     path: '/videos/live/ekke-live-clip-4.mp4',
     orientation: 'portrait',
-    performanceDate: 'Date TBC',
-    note: 'Performance date will be updated once confirmed.',
-    showId: 'show-4',
   },
 ];
 
-export const pastShows = [
-  {
-    id: 'show-1',
-    title: 'Past show archive 01',
-    date: 'Date TBC',
-    venue: 'Venue TBC',
-    city: 'City TBC',
-    note: 'Associated with the first approved live clip and ready for the confirmed date.',
-  },
-  {
-    id: 'show-2',
-    title: 'Past show archive 02',
-    date: 'Date TBC',
-    venue: 'Venue TBC',
-    city: 'City TBC',
-    note: 'Associated with the second approved live clip and ready for the confirmed date.',
-  },
-  {
-    id: 'show-3',
-    title: 'Past show archive 03',
-    date: 'Date TBC',
-    venue: 'Venue TBC',
-    city: 'City TBC',
-    note: 'Associated with the third approved live clip and ready for the confirmed date.',
-  },
-  {
-    id: 'show-4',
-    title: 'Past show archive 04',
-    date: 'Date TBC',
-    venue: 'Venue TBC',
-    city: 'City TBC',
-    note: 'Associated with the fourth approved live clip and ready for the confirmed date.',
-  },
-];
+// Each show needs an id, title, date, venue, city and note.
+export const pastShows = [];
 
 export const upcomingShows = [];
 
 export const platformLinks = [
-  { label: 'Spotify', href: 'https://open.spotify.com/artist/5PLFMpk4XHu8rdpKu4dIta' },
+  { label: 'Spotify', href: musicLink },
   { label: 'Apple Music', href: 'https://music.apple.com/ca/artist/ekke/1223175655?app=music&ign-mpt=uo%3D4' },
   { label: 'SoundCloud', href: 'https://soundcloud.com/itsekke' },
   { label: 'YouTube', href: 'https://www.youtube.com/@itsekke' },
-  { label: 'Songwhip', href: musicLink },
 ];
 
 export const pressFacts = [
@@ -340,7 +346,7 @@ export const newsletterConfig = {
   actionUrl: '',
   heading: 'Join the list before the next drop lands',
   description:
-    'Get release drops, live updates, and first notice when new music, videos, shows, and merch are on the way.',
+    'Get release drops, live updates, and first notice when new music, videos, and shows are on the way.',
   placeholder: 'Enter your email',
   submitLabel: 'Join the list',
   pendingNote:
@@ -364,7 +370,7 @@ export const pageCopy = {
       title: 'The records hold up live too',
       description:
         'A quick look at how the music lands once it hits the room.',
-      ctaLabel: 'See the live archive',
+      ctaLabel: 'See the live clips',
     },
     music: {
       eyebrow: 'Music',
@@ -374,10 +380,10 @@ export const pageCopy = {
       platformsTitle: 'Pick your platform and keep listening',
     },
     booking: {
-      eyebrow: 'Bookings + updates',
+      eyebrow: 'Bookings',
       title: 'Stay close to the next move',
       description:
-        'Join the list for updates, or reach out directly for bookings, press, features, and real opportunities.',
+        'Reach out directly for bookings, press, features, and real opportunities.',
     },
   },
   music: {
@@ -403,7 +409,7 @@ export const pageCopy = {
       eyebrow: 'Videos',
       title: "The visual entry point into Ekke's world",
       description:
-        'HDKN is the first watch. After that, move to 4CAST featuring Lil B, the podcast appearance, and the cypher for collaboration, personality, and straight bars.',
+        'HDKN is the first watch. After that, move to CAMERAZ, 4CAST featuring Lil B, the podcast appearance, and the cypher for collaboration, personality, and straight bars.',
     },
     support: {
       eyebrow: 'More to watch',
@@ -468,7 +474,7 @@ export const pressLinks = [
   },
   {
     label: 'Listen on Spotify',
-    href: 'https://open.spotify.com/artist/5PLFMpk4XHu8rdpKu4dIta',
+    href: musicLink,
   },
 ];
 
@@ -476,7 +482,6 @@ export const footerLinks = [
   { label: 'Music', to: '/music' },
   { label: 'Videos', to: '/videos' },
   { label: 'Shows', to: '/shows' },
-  { label: 'Merch', to: '/merch', disabled: true },
   { label: 'Press', to: '/press' },
   { label: 'Contact', to: '/contact' },
 ];

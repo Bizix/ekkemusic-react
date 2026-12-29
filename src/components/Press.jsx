@@ -1,17 +1,39 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { bios, bookingInfo, imageAssignments, pageCopy, pressFacts, pressLinks } from './siteData';
+import {
+  bios,
+  bookingInfo,
+  imageAssignments,
+  imageSizes,
+  pageCopy,
+  pressFacts,
+  pressLinks,
+} from './siteData';
+import usePageTitle from './usePageTitle';
 
 const imageMap = Object.fromEntries(imageAssignments.map((image) => [image.id, image]));
 
 function Press() {
+  usePageTitle('Press | Ekke');
+
   return (
     <section className="page">
       <div className="content_frame section_shell page_intro page_intro_shell">
         <div className="page_intro_split">
           <div className="page_intro_copy">
             <div className="eyebrow">{pageCopy.press.intro.eyebrow}</div>
-            <h1>{pageCopy.press.intro.title}</h1>
+            <h1>
+              {/* Hyphenated words stay on one line. */}
+              {pageCopy.press.intro.title.split(/(\S+-\S+)/).map((part, index) =>
+                index % 2 ? (
+                  <span key={part} className="nowrap">
+                    {part}
+                  </span>
+                ) : (
+                  part
+                )
+              )}
+            </h1>
             <p className="lead">{pageCopy.press.intro.description}</p>
             <p className="hero_subcopy">
               Built for writers, curators, and bookers who need the project quickly and without
@@ -32,7 +54,15 @@ function Press() {
 
           <aside className="hero_visual_card">
             <div className="hero_visual_media">
-              <img src={imageMap.liveCloseup.src} alt={imageMap.liveCloseup.alt} />
+              <img
+                loading="lazy"
+                src={imageMap.liveCloseup.src}
+                srcSet={imageMap.liveCloseup.srcSet}
+                sizes={imageSizes.large}
+                alt={imageMap.liveCloseup.alt}
+                width={imageMap.liveCloseup.width}
+                height={imageMap.liveCloseup.height}
+              />
             </div>
             <div className="hero_visual_copy">
               <span className="kicker">Fast read</span>
@@ -52,10 +82,24 @@ function Press() {
 
         <div className="press_visual_split">
           <div className="feature_media">
-            <img src={imageMap.daylight.src} alt={imageMap.daylight.alt} />
+            <img
+              src={imageMap.daylight.src}
+              srcSet={imageMap.daylight.srcSet}
+              sizes={imageSizes.pair}
+              alt={imageMap.daylight.alt}
+              width={imageMap.daylight.width}
+              height={imageMap.daylight.height}
+            />
           </div>
           <div className="feature_media">
-            <img src={imageMap.livePrimary.src} alt={imageMap.livePrimary.alt} />
+            <img
+              src={imageMap.livePrimary.src}
+              srcSet={imageMap.livePrimary.srcSet}
+              sizes={imageSizes.pair}
+              alt={imageMap.livePrimary.alt}
+              width={imageMap.livePrimary.width}
+              height={imageMap.livePrimary.height}
+            />
           </div>
         </div>
       </div>

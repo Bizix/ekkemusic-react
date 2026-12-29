@@ -1,11 +1,21 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import StreamingPlatformLinks from './StreamingPlatformLinks';
-import { featuredRelease, imageAssignments, musicLink, pageCopy, topTracks } from './siteData';
+import {
+  featuredRelease,
+  imageAssignments,
+  imageSizes,
+  musicLink,
+  pageCopy,
+  topTracks,
+} from './siteData';
+import usePageTitle from './usePageTitle';
 
 const imageMap = Object.fromEntries(imageAssignments.map((image) => [image.id, image]));
 
 function Music() {
+  usePageTitle('Music | Ekke');
+
   return (
     <section className="page">
       <div className="content_frame section_shell page_intro page_intro_shell">
@@ -37,7 +47,15 @@ function Music() {
 
           <aside className="hero_visual_card">
             <div className="hero_visual_media">
-              <img src={imageMap.heroSupport.src} alt={imageMap.heroSupport.alt} />
+              <img
+                loading="lazy"
+                src={imageMap.heroSupport.src}
+                srcSet={imageMap.heroSupport.srcSet}
+                sizes={imageSizes.large}
+                alt={imageMap.heroSupport.alt}
+                width={imageMap.heroSupport.width}
+                height={imageMap.heroSupport.height}
+              />
             </div>
             <div className="hero_visual_copy">
               <span className="kicker">In rotation</span>
@@ -60,7 +78,14 @@ function Music() {
 
         <div className="feature_split feature_split-featured">
           <div className="feature_media">
-            <img src={imageMap[featuredRelease.imageId].src} alt={imageMap[featuredRelease.imageId].alt} />
+            <img
+              src={imageMap[featuredRelease.imageId].src}
+              srcSet={imageMap[featuredRelease.imageId].srcSet}
+              sizes={imageSizes.large}
+              alt={imageMap[featuredRelease.imageId].alt}
+              width={imageMap[featuredRelease.imageId].width}
+              height={imageMap[featuredRelease.imageId].height}
+            />
           </div>
 
           <div className="feature_body">
@@ -104,7 +129,14 @@ function Music() {
               rel="noreferrer"
             >
               <div className="media_thumb">
-                <img src={imageMap[track.imageId].src} alt={imageMap[track.imageId].alt} />
+                <img
+                  src={imageMap[track.imageId].src}
+                  srcSet={imageMap[track.imageId].srcSet}
+                  sizes={imageSizes.card}
+                  alt={imageMap[track.imageId].alt}
+                  width={imageMap[track.imageId].width}
+                  height={imageMap[track.imageId].height}
+                />
               </div>
               <span>{track.tag}</span>
               <strong>{track.title}</strong>
@@ -118,7 +150,7 @@ function Music() {
         <div className="section_heading section_heading-centered">
           <div className="eyebrow">{pageCopy.music.platforms.eyebrow}</div>
           <h2>{pageCopy.music.platforms.title}</h2>
-          <p>Pick your platform and keep listening. Spotify, Apple Music, SoundCloud, YouTube, and Songwhip are all linked here.</p>
+          <p>Spotify, Apple Music, SoundCloud, and YouTube are all linked here.</p>
         </div>
 
         <StreamingPlatformLinks ariaLabel="Streaming platforms" className="pill_row home_platform_row" />

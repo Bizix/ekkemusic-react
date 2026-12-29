@@ -1,17 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import LiveClipVideo from './LiveClipVideo';
 import NewsletterForm from './NewsletterForm';
 import StreamingPlatformLinks from './StreamingPlatformLinks';
 import {
   bookingInfo,
   featuredRelease,
+  getVideoThumbnail,
   heroData,
   imageAssignments,
+  imageSizes,
   liveClips,
+  newsletterConfig,
   pageCopy,
   topTracks,
   youtubeVideos,
 } from './siteData';
+import usePageTitle from './usePageTitle';
 
 const imageMap = Object.fromEntries(imageAssignments.map((image) => [image.id, image]));
 
@@ -41,41 +46,10 @@ function renderAction(action) {
 }
 
 function Home() {
+  usePageTitle('Ekke | Music, Videos, Live Clips');
   const featuredYoutube = youtubeVideos.find((video) => video.featured);
   const supportingYoutube = youtubeVideos.filter((video) => !video.featured).slice(0, 3);
-  const homepageClips = liveClips.slice(0, 2);
-
-  const getHomepageClipCopy = (clip, index) => {
-    const isPlaceholderClip =
-      clip.title.startsWith('Stage proof') ||
-      clip.performanceDate === 'Date TBC' ||
-      clip.note === 'Performance date will be updated once confirmed.';
-
-    if (isPlaceholderClip) {
-      const fallbackClips = [
-        {
-          eyebrow: 'Stage proof',
-          title: 'Control and presence',
-          note: 'A quick look at the command, pace, and focus behind the live set.',
-        },
-        {
-          eyebrow: 'Live energy',
-          title: 'How the records land',
-          note: 'A short clip that shows the pressure and momentum carrying into the room.',
-        },
-      ];
-
-      return {
-        ...fallbackClips[index % fallbackClips.length],
-      };
-    }
-
-    return {
-      eyebrow: clip.performanceDate,
-      title: clip.title,
-      note: clip.note,
-    };
-  };
+  const homepageClips = liveClips.filter((clip) => clip.homeCaption);
 
   return (
     <div className="page page-home">
@@ -91,7 +65,15 @@ function Home() {
 
           <aside className="hero_visual_card">
             <div className="hero_visual_media">
-              <img src={imageMap.hero.src} alt={imageMap.hero.alt} />
+              <img
+                loading="lazy"
+                src={imageMap.hero.src}
+                srcSet={imageMap.hero.srcSet}
+                sizes={imageSizes.large}
+                alt={imageMap.hero.alt}
+                width={imageMap.hero.width}
+                height={imageMap.hero.height}
+              />
             </div>
             <div className="hero_visual_copy">
               <span className="kicker">In focus</span>
@@ -112,7 +94,14 @@ function Home() {
 
         <div className="feature_split feature_split-featured">
           <div className="feature_media">
-            <img src={imageMap[featuredRelease.imageId].src} alt={imageMap[featuredRelease.imageId].alt} />
+            <img
+              src={imageMap[featuredRelease.imageId].src}
+              srcSet={imageMap[featuredRelease.imageId].srcSet}
+              sizes={imageSizes.large}
+              alt={imageMap[featuredRelease.imageId].alt}
+              width={imageMap[featuredRelease.imageId].width}
+              height={imageMap[featuredRelease.imageId].height}
+            />
           </div>
 
           <div className="feature_body">
@@ -148,12 +137,12 @@ function Home() {
 
         <div className="video_grid video_grid-home">
           <a
-            className="video_card video_card-lead"
+            className={`video_card video_card-lead video_card-${featuredYoutube.thumbnailCrop}`}
             href={featuredYoutube.href}
             target="_blank"
             rel="noreferrer"
             style={{
-              backgroundImage: `url(https://img.youtube.com/vi/${featuredYoutube.videoId}/hqdefault.jpg)`,
+              backgroundImage: `url(${getVideoThumbnail(featuredYoutube.videoId)})`,
             }}
           >
             <span>{featuredYoutube.type}</span>
@@ -164,12 +153,12 @@ function Home() {
           {supportingYoutube.map((video) => (
             <a
               key={video.href}
-              className="video_card"
+              className={`video_card video_card-${video.thumbnailCrop}`}
               href={video.href}
               target="_blank"
               rel="noreferrer"
               style={{
-                backgroundImage: `url(https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg)`,
+                backgroundImage: `url(${getVideoThumbnail(video.videoId)})`,
               }}
             >
               <span>{video.type}</span>
@@ -188,33 +177,15 @@ function Home() {
         </div>
 
         <div className="live_clip_grid live_clip_grid-home">
-          {homepageClips.map((clip, index) => (
-            (() => {
-              const clipCopy = getHomepageClipCopy(clip, index);
-
-              return (
-                <article className="live_clip_card" key={clip.id}>
-                  <video
-                    className="clip_video"
-                    controls
-                    preload="metadata"
-                    onLoadedMetadata={(event) => {
-                      if (clip.startAt) {
-                        event.currentTarget.currentTime = clip.startAt;
-                      }
-                    }}
-                  >
-                    <source src={clip.path} type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                  <div className="clip_copy">
-                    <span>{clipCopy.eyebrow}</span>
-                    <strong>{clipCopy.title}</strong>
-                    <p>{clipCopy.note}</p>
-                  </div>
-                </article>
-              );
-            })()
+          {homepageClips.map((clip) => (
+            <article className="live_clip_card" key={clip.id}>
+              <LiveClipVideo clip={clip} />
+              <div className="clip_copy">
+                <span>{clip.homeCaption.eyebrow}</span>
+                <strong>{clip.homeCaption.title}</strong>
+                <p>{clip.homeCaption.note}</p>
+              </div>
+            </article>
           ))}
         </div>
 
@@ -242,7 +213,14 @@ function Home() {
               rel="noreferrer"
             >
               <div className="media_thumb">
-                <img src={imageMap[track.imageId].src} alt={imageMap[track.imageId].alt} />
+                <img
+                  src={imageMap[track.imageId].src}
+                  srcSet={imageMap[track.imageId].srcSet}
+                  sizes={imageSizes.card}
+                  alt={imageMap[track.imageId].alt}
+                  width={imageMap[track.imageId].width}
+                  height={imageMap[track.imageId].height}
+                />
               </div>
               <span>{track.tag}</span>
               <strong>{track.title}</strong>
@@ -268,11 +246,10 @@ function Home() {
           <p>{pageCopy.home.booking.description}</p>
         </div>
 
-        <div className="booking_grid">
-          <NewsletterForm />
+        <div className={`booking_grid${newsletterConfig.actionUrl ? '' : ' booking_grid-single'}`}>
+          {newsletterConfig.actionUrl ? <NewsletterForm /> : null}
 
           <article className="info_card booking_card">
-            <div className="eyebrow">Booking</div>
             <h3>Performances, festivals, interviews, and collaborations</h3>
             <p>For bookings, interviews, features, and collaborations, reach out directly with the core details and a clear next step.</p>
             <Link className="button button-secondary" to="/contact">

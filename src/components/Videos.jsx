@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { pageCopy, youtubeVideos } from './siteData';
+import { getVideoThumbnail, pageCopy, youtubeVideos } from './siteData';
+import usePageTitle from './usePageTitle';
 
 function Videos() {
+  usePageTitle('Videos | Ekke');
   const [isHeroVideoPlaying, setIsHeroVideoPlaying] = useState(false);
   const featuredVideo = youtubeVideos.find((video) => video.featured);
   const supportingVideos = youtubeVideos.filter((video) => !video.featured);
@@ -45,13 +47,16 @@ function Videos() {
               ) : (
                 <button
                   type="button"
-                  className="hero_visual_preview"
+                  className={`hero_visual_preview hero_visual_preview-${featuredVideo.thumbnailCrop}`}
                   onClick={() => setIsHeroVideoPlaying(true)}
                   aria-label={`Play ${featuredVideo.title}`}
                 >
                   <img
-                    src={`https://img.youtube.com/vi/${featuredVideo.videoId}/hqdefault.jpg`}
+                    loading="lazy"
+                    src={getVideoThumbnail(featuredVideo.videoId)}
                     alt={`${featuredVideo.title} video thumbnail`}
+                    width={1280}
+                    height={720}
                   />
                   <span className="hero_visual_preview_button" aria-hidden="true" />
                 </button>
@@ -77,12 +82,12 @@ function Videos() {
           {supportingVideos.map((video) => (
             <a
               key={video.href}
-              className="video_card"
+              className={`video_card video_card-${video.thumbnailCrop}`}
               href={video.href}
               target="_blank"
               rel="noreferrer"
               style={{
-                backgroundImage: `url(https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg)`,
+                backgroundImage: `url(${getVideoThumbnail(video.videoId)})`,
               }}
             >
               <span>{video.type}</span>

@@ -9,7 +9,15 @@ import {
   faTiktok,
   faSoundcloud,
 } from '@fortawesome/free-brands-svg-icons';
-import { bookingInfo, imageAssignments, pageCopy, socialLinks } from './siteData';
+import {
+  bookingInfo,
+  imageAssignments,
+  imageSizes,
+  newsletterConfig,
+  pageCopy,
+  socialLinks,
+} from './siteData';
+import usePageTitle from './usePageTitle';
 
 const imageMap = Object.fromEntries(imageAssignments.map((image) => [image.id, image]));
 const iconMap = {
@@ -22,6 +30,8 @@ const iconMap = {
 };
 
 function Contact() {
+  usePageTitle('Contact | Ekke');
+
   return (
     <section className="page">
       <div className="content_frame section_shell page_intro page_intro_shell">
@@ -35,18 +45,28 @@ function Contact() {
               <a className="button button-primary" href={`mailto:${bookingInfo.email}`}>
                 Send an email
               </a>
-              <button type="button" className="button button-secondary" disabled>
-                Join the list
-              </button>
+              {newsletterConfig.actionUrl ? (
+                <Link className="button button-secondary" to={bookingInfo.listHref}>
+                  Join the list
+                </Link>
+              ) : null}
               <Link className="button button-secondary" to="/press">
                 Read press story
               </Link>
             </div>
           </div>
 
-          <aside className="hero_visual_card">
+          <aside className="hero_visual_card contact_visual_card">
             <div className="hero_visual_media">
-              <img src={imageMap.liveSecondary.src} alt={imageMap.liveSecondary.alt} />
+              <img
+                loading="lazy"
+                src={imageMap.liveSecondary.src}
+                srcSet={imageMap.liveSecondary.srcSet}
+                sizes={imageSizes.large}
+                alt={imageMap.liveSecondary.alt}
+                width={imageMap.liveSecondary.width}
+                height={imageMap.liveSecondary.height}
+              />
             </div>
             <div className="hero_visual_copy">
               <span className="kicker">Direct line</span>
@@ -60,7 +80,7 @@ function Contact() {
       <div className="content_frame section_shell booking_section">
         <div className="section_heading section_heading-centered section_heading-booking">
           <div className="eyebrow">Before you send it</div>
-          <h2>Make the first message easy to act on</h2>
+          <h2>Make the first message&nbsp;easy to act on</h2>
           <p>The clearer the details, the faster the conversation can move.</p>
         </div>
 

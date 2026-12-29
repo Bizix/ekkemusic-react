@@ -2,7 +2,6 @@ import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faApple,
-  faItunesNote,
   faSoundcloud,
   faSpotify,
   faYoutube,
@@ -14,7 +13,6 @@ const platformIconMap = {
   'Apple Music': faApple,
   SoundCloud: faSoundcloud,
   YouTube: faYoutube,
-  Songwhip: faItunesNote,
 };
 
 function StreamingPlatformLinks({ ariaLabel, className = 'pill_row' }) {

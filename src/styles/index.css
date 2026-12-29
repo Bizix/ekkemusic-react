@@ -56,11 +56,18 @@ iframe {
   border: 0;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .app-shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 
 .page-shell {
+  flex: 1 0 auto;
   padding-top: 0.75rem;
 }
 
@@ -72,7 +79,6 @@ iframe {
   backdrop-filter: blur(18px);
   background: rgba(12, 12, 20, 0.86);
   border-bottom: 1px solid rgba(144, 134, 176, 0.16);
-  transition: padding 0.18s ease, background-color 0.18s ease;
 }
 
 .content_frame {
@@ -95,7 +101,6 @@ iframe {
   align-items: center;
   gap: 0.9rem;
   text-decoration: none;
-  transition: opacity 0.18s ease, transform 0.18s ease, max-height 0.18s ease, margin 0.18s ease;
 }
 
 .brand_mark {
@@ -172,8 +177,7 @@ iframe {
   background: rgba(30, 24, 41, 0.5);
 }
 
-.link a,
-.nav_disabled {
+.link a {
   display: inline-flex;
   align-items: center;
   min-height: 2.4rem;
@@ -197,17 +201,11 @@ iframe {
   transform: translateY(-1px);
 }
 
-.nav_disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-
 .socialMedia {
   display: flex;
   justify-content: flex-end;
   flex-wrap: nowrap;
   gap: 0.6rem;
-  transition: opacity 0.18s ease, transform 0.18s ease, max-height 0.18s ease, margin 0.18s ease;
 }
 
 .socialMedia a {
@@ -618,6 +616,11 @@ iframe {
   line-height: 1.7;
 }
 
+.feature_section .section_heading h2 {
+  max-width: none;
+  text-wrap: balance;
+}
+
 .section_heading-centered {
   justify-items: center;
   text-align: center;
@@ -723,6 +726,11 @@ iframe {
   min-height: 0;
 }
 
+/* Keeps the hash target clear of the sticky header. */
+#newsletter {
+  scroll-margin-top: 8rem;
+}
+
 .booking_section {
   gap: 1.25rem;
 }
@@ -738,6 +746,16 @@ iframe {
   flex-direction: column;
   height: 100%;
   align-items: stretch;
+}
+
+.booking_grid.booking_grid-single {
+  grid-template-columns: minmax(0, 42rem);
+  justify-content: center;
+}
+
+.booking_grid-single .booking_card {
+  justify-items: center;
+  text-align: center;
 }
 
 .booking_intro {
@@ -820,6 +838,14 @@ iframe {
   border-radius: var(--radius-md);
   background: var(--surface);
   border: 1px solid var(--line);
+}
+
+.booking_split .info_card {
+  align-content: start;
+}
+
+.info_card strong {
+  text-wrap: balance;
 }
 
 .info_card strong,
@@ -920,7 +946,8 @@ iframe {
 .video_card {
   position: relative;
   isolation: isolate;
-  min-height: 280px;
+  --card-height: 17.5rem;
+  min-height: var(--card-height);
   display: grid;
   align-content: end;
   gap: 0.7rem;
@@ -928,29 +955,53 @@ iframe {
   border-radius: var(--radius-lg);
   overflow: hidden;
   text-decoration: none;
+  background-clip: padding-box;
   background-position: center;
+  background-repeat: no-repeat;
   background-size: cover;
   border: 1px solid var(--line);
 }
 
-.video_card::before {
+/* Zooms past the black bars that are part of a widescreen thumbnail. */
+.video_card-widescreen {
+  background-size: max(100%, calc(var(--card-height) * 2.45)) auto;
+}
+
+.hero_visual_preview-widescreen img {
+  transform: scale(1.37);
+}
+
+/* Zooms past the white border around a small framed picture. */
+.video_card-framed {
+  background-size: max(174%, calc(var(--card-height) * 2.7)) auto;
+}
+
+.hero_visual_preview-framed img {
+  transform: scale(1.74);
+}
+
+/* The shade hangs off the label, so it covers the text at any length and leaves the rest clear:
+   a soft patch behind the label, then a fade that is dark from the title down.
+   The card clips whatever reaches past its edges. */
+.video_card span::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(7, 7, 7, 0) 0%,
-    rgba(7, 7, 7, 0) 46%,
-    rgba(7, 7, 7, 0.18) 62%,
-    rgba(7, 7, 7, 0.56) 78%,
-    rgba(7, 7, 7, 0.96) 100%
-  );
-  box-shadow:
-    inset 0 -110px 96px rgba(7, 7, 7, 0.72),
-    inset 26px -22px 44px rgba(7, 7, 7, 0.3),
-    inset -26px -22px 44px rgba(7, 7, 7, 0.3);
-  border-radius: inherit;
-  z-index: 0;
+  top: -1.5rem;
+  left: -1.25rem;
+  width: 100vw;
+  height: 100vh;
+  background:
+    radial-gradient(
+      7.5rem 2rem at 3.5rem 2rem,
+      rgba(7, 7, 7, 0.5) 45%,
+      rgba(7, 7, 7, 0) 100%
+    ),
+    linear-gradient(
+      rgba(7, 7, 7, 0) 0,
+      rgba(7, 7, 7, 0.68) 3.3rem,
+      rgba(7, 7, 7, 0.8) 6rem
+    );
+  z-index: -1;
 }
 
 .video_card > * {
@@ -1090,43 +1141,13 @@ iframe {
   align-content: start;
 }
 
-.live_clip_showcase {
-  display: grid;
-  gap: 1rem;
-}
-
-.live_clip_grid-shows {
-  align-items: start;
-}
-
-.live_clip_grid-shows_bottom {
-  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
-  align-items: center;
-}
-
-.live_clip_grid-shows_bottom .live_clip_card-portrait {
-  max-width: 28rem;
-}
-
-.live_clip_grid-shows_bottom .live_clip_card-landscape {
-  align-self: center;
-}
-
 .clip_video {
   width: 100%;
   display: block;
   height: auto;
-  max-height: 34rem;
+  aspect-ratio: 16 / 9;
   border-radius: 14px;
   background: #000;
-}
-
-.clip_video-landscape {
-  max-height: 26rem;
-}
-
-.clip_video-portrait {
-  max-height: 38rem;
 }
 
 .clip_copy {
@@ -1207,7 +1228,6 @@ iframe {
 
 .stacked_links a,
 .footer_nav a,
-.footer_nav_disabled,
 .footer_list_link {
   color: var(--text);
   text-decoration: none;
@@ -1223,7 +1243,8 @@ iframe {
 .footer {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) auto auto;
+  grid-template-columns: minmax(0, 1.2fr) auto;
+  grid-auto-flow: column;
   gap: 1rem;
   align-items: center;
   padding: 1.3rem;
@@ -1242,7 +1263,6 @@ iframe {
 }
 
 .footer_nav a,
-.footer_nav_disabled,
 .footer_list_link {
   display: inline-flex;
   align-items: center;
@@ -1267,17 +1287,25 @@ iframe {
   border: 1px solid rgba(144, 134, 176, 0.22);
 }
 
-.footer_nav_disabled,
-.footer_list_link-disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-
 .footer_mobile_meta {
   display: none;
 }
 
+/* One size for every page, set by the longest line (Contact) that fits beside the photo. */
+@media (min-width: 1101px) {
+  .page .hero_copy h1,
+  .page .page_intro_copy h1 {
+    max-width: none;
+    font-size: min(6vw, 4.6rem);
+    text-wrap: balance;
+  }
+}
+
 @media (max-width: 1100px) {
+  #newsletter {
+    scroll-margin-top: 14.5rem;
+  }
+
   .header_container {
     width: var(--header-width);
     display: grid;
@@ -1322,6 +1350,7 @@ iframe {
 
   .footer {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row;
     justify-items: stretch;
     align-items: center;
     text-align: left;
@@ -1339,12 +1368,15 @@ iframe {
     --header-width: min(1320px, calc(100vw - 1rem));
   }
 
+  #newsletter {
+    scroll-margin-top: 8rem;
+  }
+
   html,
   body {
     overflow-x: clip;
   }
 
-  .site-header,
   .page {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
@@ -1356,13 +1388,40 @@ iframe {
     padding-right: 0.5rem;
   }
 
+  /* The rows join the page flow so only the nav sticks and the header never changes height. */
+  .site-header,
+  .header_container {
+    display: contents;
+  }
+
+  .brand,
+  .navbar_container,
+  .socialMedia {
+    background: rgba(12, 12, 20, 0.86);
+  }
+
   .brand {
+    display: flex;
     flex-direction: column;
     gap: 0.3rem;
+    padding: 0.9rem 0.5rem 0.4rem;
     text-align: center;
   }
 
-  .header_container,
+  .navbar_container {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 0.5rem;
+    backdrop-filter: blur(18px);
+    transition: background-color 0.18s ease;
+  }
+
+  .site-header--collapsed .navbar_container {
+    background: rgba(12, 12, 20, 0.94);
+    box-shadow: 0 1px 0 rgba(144, 134, 176, 0.16);
+  }
+
   .navbar_container,
   .socialMedia,
   .links {
@@ -1376,8 +1435,7 @@ iframe {
     border-radius: 1.2rem;
   }
 
-  .link a,
-  .nav_disabled {
+  .link a {
     width: 100%;
     justify-content: center;
   }
@@ -1385,32 +1443,14 @@ iframe {
   .socialMedia {
     flex-wrap: wrap;
     justify-content: center;
+    padding: 0.4rem 0.5rem 0.9rem;
+    border-bottom: 1px solid rgba(144, 134, 176, 0.16);
   }
 
   .hero_panel,
   .section_shell {
     padding: 1rem;
     border-radius: 24px;
-  }
-
-  .site-header--collapsed {
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-    background: rgba(12, 12, 20, 0.94);
-  }
-
-  .site-header--collapsed .header_container {
-    gap: 0;
-  }
-
-  .site-header--collapsed .brand,
-  .site-header--collapsed .socialMedia {
-    opacity: 0;
-    transform: translateY(-10px);
-    pointer-events: none;
-    max-height: 0;
-    margin: 0;
-    overflow: hidden;
   }
 
   .hero_cta_row {
@@ -1428,6 +1468,26 @@ iframe {
   .page_intro_copy {
     justify-items: center;
     text-align: center;
+  }
+
+  .hero_copy h1,
+  .page_intro_copy h1 {
+    font-size: min(2.6rem, 10.9vw);
+    text-wrap: balance;
+  }
+
+  /* Small enough for "dark pressure, and" to share a line. */
+  .hero_copy h1 {
+    max-width: none;
+    font-size: min(2.6rem, 9.8vw);
+  }
+
+  .video_card {
+    --card-height: 20rem;
+  }
+
+  .feature_body .cta_row .button {
+    flex: 1 1 auto;
   }
 
   .hero_copy .eyebrow,
@@ -1508,11 +1568,20 @@ iframe {
   }
 
   .hero_visual_card {
-    grid-template-rows: 280px auto;
+    display: none;
   }
 
-  .hero_visual_card {
+  .contact_visual_card {
+    display: block;
+    text-align: center;
+  }
+
+  .contact_visual_card .hero_visual_media {
     display: none;
+  }
+
+  .contact_visual_card .hero_visual_copy {
+    justify-items: center;
   }
 
   .feature_media {
@@ -1526,14 +1595,12 @@ iframe {
 
   .video_grid,
   .live_clip_grid-home,
-  .show_grid,
-  .live_clip_grid-shows,
-  .live_clip_grid-shows_bottom {
+  .show_grid {
     grid-template-columns: 1fr;
   }
 
-  .live_clip_grid-shows_bottom .live_clip_card-portrait {
-    max-width: none;
+  .clip_video-portrait {
+    aspect-ratio: 4 / 5;
   }
 
   .newsletter_form {
@@ -1560,11 +1627,6 @@ iframe {
     justify-items: center;
   }
 
-  .booking_card .eyebrow {
-    align-self: center;
-    margin-inline: auto;
-  }
-
   .booking_grid > .newsletter_shell .newsletter_form {
     width: min(100%, 32rem);
     margin-top: 0;
@@ -1572,6 +1634,7 @@ iframe {
 
   .booking_card .button {
     width: min(100%, 32rem);
+    padding-inline: 0.5rem;
     margin-top: 0;
   }
 
@@ -1583,6 +1646,11 @@ iframe {
   .booking_section .booking_split .info_card span,
   .booking_section .booking_split .info_card .eyebrow {
     margin-inline: auto;
+  }
+
+  .booking_section .booking_split .info_card .bullet_list {
+    justify-self: center;
+    text-align: left;
   }
 
   .booking_section .booking_split .info_card .cta_row {
@@ -1670,5 +1738,12 @@ iframe {
 
   .footer_mobile_meta p {
     margin: 0;
+  }
+}
+
+/* Keeps the menu to two rows, so it stays shorter than the #newsletter scroll margin. */
+@media (max-width: 359px) {
+  .link a {
+    padding: 0 0.7rem;
   }
 }

@@ -6,14 +6,17 @@ import Home from './components/Home';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import Music from './components/Music';
+import NotFound from './components/NotFound';
 import Videos from './components/Videos';
 import Shows from './components/Shows';
 import Press from './components/Press';
+import ScrollManager from './components/ScrollManager';
 import './styles/index.css';
 
 function App() {
   return (
     <div className="app-shell">
+      <ScrollManager />
       <Header />
       <main className="page-shell">
         <Routes>
@@ -24,6 +27,7 @@ function App() {
           <Route path="/press" element={<Press />} />
           <Route path="/about" element={<Press />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />

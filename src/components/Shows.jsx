@@ -1,56 +1,31 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import LiveClipVideo from './LiveClipVideo';
 import {
   bookingInfo,
   imageAssignments,
+  imageSizes,
   liveClips,
   pageCopy,
   pastShows,
   upcomingShows,
 } from './siteData';
+import usePageTitle from './usePageTitle';
 
-const showMap = Object.fromEntries(pastShows.map((show) => [show.id, show]));
 const imageMap = Object.fromEntries(imageAssignments.map((image) => [image.id, image]));
 
 function Shows() {
+  usePageTitle('Shows | Ekke');
   const [showArchiveView, setShowArchiveView] = useState('upcoming');
-  const landscapeClips = liveClips.filter((clip) => clip.orientation === 'landscape');
-  const portraitClips = liveClips.filter((clip) => clip.orientation === 'portrait');
-  const hasShowcaseClipLayout = landscapeClips.length === 3 && portraitClips.length === 1;
-  const topRowClips = hasShowcaseClipLayout
-    ? [landscapeClips[2], landscapeClips[1]]
-    : [];
-  const bottomRowClips = hasShowcaseClipLayout
-    ? [portraitClips[0], landscapeClips[0]]
-    : [...landscapeClips, ...portraitClips];
 
-  const renderClip = (clip) => {
-    const show = showMap[clip.showId];
-
-    return (
-      <article className={`live_clip_card live_clip_card-${clip.orientation}`} key={clip.id}>
-        <video
-          className={`clip_video clip_video-${clip.orientation}`}
-          controls
-          preload="metadata"
-          onLoadedMetadata={(event) => {
-            if (clip.startAt) {
-              event.currentTarget.currentTime = clip.startAt;
-            }
-          }}
-        >
-          <source src={clip.path} type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-        <div className="clip_copy">
-          <span>{clip.performanceDate}</span>
-          <strong>{clip.title}</strong>
-          <p>{show.title}</p>
-          <p>{clip.note}</p>
-        </div>
-      </article>
-    );
-  };
+  const renderClip = (clip) => (
+    <article className="live_clip_card" key={clip.id}>
+      <LiveClipVideo clip={clip} />
+      <div className="clip_copy">
+        <strong>{clip.title}</strong>
+      </div>
+    </article>
+  );
 
   const visibleShows = showArchiveView === 'previous' ? pastShows : upcomingShows;
 
@@ -73,7 +48,7 @@ function Shows() {
             <h1>{pageCopy.shows.intro.title}</h1>
             <p className="lead">{pageCopy.shows.intro.description}</p>
             <p className="hero_subcopy">
-              Watch the clips, check the archive, and reach out when the fit is real.
+              Watch the clips, and reach out when the fit is real.
             </p>
             <div className="cta_row hero_cta_row shows_intro_actions">
               <a className="button button-primary" href={`mailto:${bookingInfo.email}`}>
@@ -90,12 +65,19 @@ function Shows() {
 
           <aside className="hero_visual_card">
             <div className="hero_visual_media">
-              <img src={imageMap.livePrimary.src} alt={imageMap.livePrimary.alt} />
+              <img
+                loading="lazy"
+                src={imageMap.livePrimary.src}
+                srcSet={imageMap.livePrimary.srcSet}
+                sizes={imageSizes.large}
+                alt={imageMap.livePrimary.alt}
+                width={imageMap.livePrimary.width}
+                height={imageMap.livePrimary.height}
+              />
             </div>
             <div className="hero_visual_copy">
               <span className="kicker">Stage proof</span>
               <strong>Live clips that show the records holding up on stage</strong>
-              <p>The archive grows as dates and venues are confirmed.</p>
             </div>
           </aside>
         </div>
@@ -106,26 +88,28 @@ function Shows() {
           <div className="eyebrow">Schedule</div>
         </div>
 
-        <div className="show_archive_toggle" role="tablist" aria-label="Show archive views">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={showArchiveView === 'previous'}
-            className={`show_archive_toggle_button${showArchiveView === 'previous' ? ' is-active' : ''}`}
-            onClick={() => setShowArchiveView('previous')}
-          >
-            Past shows
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={showArchiveView === 'upcoming'}
-            className={`show_archive_toggle_button${showArchiveView === 'upcoming' ? ' is-active' : ''}`}
-            onClick={() => setShowArchiveView('upcoming')}
-          >
-            Upcoming shows
-          </button>
-        </div>
+        {pastShows.length > 0 ? (
+          <div className="show_archive_toggle" role="tablist" aria-label="Show archive views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showArchiveView === 'previous'}
+              className={`show_archive_toggle_button${showArchiveView === 'previous' ? ' is-active' : ''}`}
+              onClick={() => setShowArchiveView('previous')}
+            >
+              Past shows
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showArchiveView === 'upcoming'}
+              className={`show_archive_toggle_button${showArchiveView === 'upcoming' ? ' is-active' : ''}`}
+              onClick={() => setShowArchiveView('upcoming')}
+            >
+              Upcoming shows
+            </button>
+          </div>
+        ) : null}
 
         {visibleShows.length > 0 ? (
           <div className="show_grid">
@@ -147,18 +131,7 @@ function Shows() {
           <p>{pageCopy.shows.clips.description}</p>
         </div>
 
-        {hasShowcaseClipLayout ? (
-          <div className="live_clip_showcase">
-            <div className="live_clip_grid live_clip_grid-shows">{topRowClips.map(renderClip)}</div>
-            <div className="live_clip_grid live_clip_grid-shows_bottom">
-              {bottomRowClips.map(renderClip)}
-            </div>
-          </div>
-        ) : (
-          <div className="live_clip_grid live_clip_grid-shows">
-            {bottomRowClips.map(renderClip)}
-          </div>
-        )}
+        <div className="live_clip_grid">{liveClips.map(renderClip)}</div>
       </div>
 
       <div className="content_frame section_shell booking_section">

@@ -199,7 +199,7 @@ Primary mobile breakpoints live at:
 - shells reduce to `1rem` internal padding and `24px` radius
 - hero CTA buttons stack vertically and become width-limited full rows
 - hero copy centers fully
-- the right-side hero visual card is hidden
+- the right-side hero visual card is hidden, except on `/contact`, where it stays without its photo because it holds the booking email address
 - card grids and media grids collapse to one column
 - platform pills switch from wrapped horizontal rows to a single-column list
 - booking/newsletter content centers and full-width buttons are used
@@ -291,6 +291,7 @@ When a section naturally has two states, such as `Upcoming` vs `Previous Shows`,
 
 - Default to the user-priority view, not necessarily the historical one
 - For `/shows`, that means defaulting to `Upcoming`
+- Show the toggle only while both views exist; `/shows` hides it until `pastShows` has an entry
 - Empty states should be short and public-facing, such as `TBA` and `Check back soon`, rather than internal explanations about placeholder content
 - Keep the section label minimal. A small eyebrow like `Schedule` is often enough once the toggle itself explains the available views
 
