@@ -3,78 +3,49 @@ import { newsletterConfig } from './siteData';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function NewsletterForm({ compact = false }) {
+function NewsletterForm() {
   const [email, setEmail] = useState('');
-  const [state, setState] = useState({
-    status: 'idle',
-    message: '',
-  });
-  const isDisabled = !newsletterConfig.actionUrl;
+  const [state, setState] = useState({ status: 'idle', message: '' });
+  const isLoading = state.status === 'loading';
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (isDisabled) {
-      return;
-    }
-
     if (!emailPattern.test(email)) {
-      setState({
-        status: 'error',
-        message: 'Enter a valid email address before joining the list.',
-      });
+      setState({ status: 'error', message: newsletterConfig.invalidMessage });
       return;
     }
 
-    setState({ status: 'loading', message: 'Connecting to the mailing list...' });
+    setState({ status: 'loading', message: newsletterConfig.loadingMessage });
 
     try {
-      await fetch(newsletterConfig.actionUrl, {
+      const response = await fetch(newsletterConfig.actionUrl, {
         method: 'POST',
-        mode: 'no-cors',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-        },
-        body: new URLSearchParams({
-          email,
-          tag: 'website',
-          embed: '1',
-        }),
+        body: new URLSearchParams({ email, tag: 'website', embed: '1' }),
       });
 
-      setState({
-        status: 'success',
-        message: newsletterConfig.successMessage,
-      });
+      if (!response.ok) {
+        throw new Error(`Signup rejected with status ${response.status}`);
+      }
+
+      setState({ status: 'success', message: newsletterConfig.successMessage });
       setEmail('');
-    } catch (error) {
-      setState({
-        status: 'error',
-        message: newsletterConfig.errorMessage,
-      });
+    } catch {
+      setState({ status: 'error', message: newsletterConfig.errorMessage });
     }
   }
 
   return (
-    <div className={`newsletter_shell${compact ? ' newsletter_shell-compact' : ''}`}>
-      {!compact ? (
-        <>
-          <div className="eyebrow">Mailing list</div>
-          <h3>{newsletterConfig.heading}</h3>
-          <p className="newsletter_description">{newsletterConfig.description}</p>
-        </>
-      ) : (
-        <div className="newsletter_compact_header">
-          <strong>{newsletterConfig.heading}</strong>
-          <p>{newsletterConfig.description}</p>
-        </div>
-      )}
+    <div className="newsletter_shell">
+      <div className="eyebrow">{newsletterConfig.eyebrow}</div>
+      <h3>{newsletterConfig.heading}</h3>
+      <p className="newsletter_description">{newsletterConfig.description}</p>
 
       <form className="newsletter_form" onSubmit={handleSubmit}>
-        <label className="newsletter_label" htmlFor={compact ? 'footer-email' : 'home-email'}>
-          <span className="sr_only">Email address</span>
+        <label className="newsletter_label" htmlFor="home-email">
+          <span className="sr_only">{newsletterConfig.inputLabel}</span>
           <input
-            id={compact ? 'footer-email' : 'home-email'}
+            id="home-email"
             className="newsletter_input"
             type="email"
             name="email"
@@ -87,9 +58,9 @@ function NewsletterForm({ compact = false }) {
         <button
           className="button button-primary newsletter_button"
           type="submit"
-          disabled={isDisabled || state.status === 'loading'}
+          disabled={isLoading}
         >
-          {state.status === 'loading' ? 'Working...' : newsletterConfig.submitLabel}
+          {isLoading ? newsletterConfig.loadingLabel : newsletterConfig.submitLabel}
         </button>
       </form>
 

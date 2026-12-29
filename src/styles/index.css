@@ -1,17 +1,12 @@
 :root {
-  --page-bg: #07080d;
   --surface: rgba(23, 20, 31, 0.8);
   --surface-soft: rgba(34, 28, 46, 0.5);
-  --surface-strong: rgba(11, 11, 18, 0.88);
   --text: #f4f0f8;
   --muted: rgba(223, 217, 232, 0.76);
   --brand: #d5df43;
   --brand-soft: rgba(213, 223, 67, 0.14);
   --brand-line: rgba(213, 223, 67, 0.26);
   --accent-blue: #42a3ff;
-  --accent-blue-soft: rgba(66, 163, 255, 0.18);
-  --accent-pink: #ff5c9a;
-  --accent-pink-soft: rgba(255, 92, 154, 0.16);
   --line: rgba(144, 134, 176, 0.2);
   --shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
   --radius-xl: 32px;
@@ -25,7 +20,15 @@ html {
   scroll-behavior: smooth;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
+  margin: 0;
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   background:
     radial-gradient(circle at 16% 8%, rgba(66, 163, 255, 0.18), transparent 24%),
     radial-gradient(circle at 78% 6%, rgba(255, 92, 154, 0.16), transparent 22%),
@@ -146,8 +149,6 @@ iframe {
   text-transform: uppercase;
 }
 
-.brand_copy p,
-.footer_prompt p,
 .section_heading p,
 .hero_subcopy,
 .info_card p,
@@ -321,10 +322,6 @@ iframe {
   min-height: min(58vh, 620px);
 }
 
-.page_intro_copy h1 {
-  text-wrap: balance;
-}
-
 .hero_visual_card {
   align-self: stretch;
   display: grid;
@@ -467,6 +464,7 @@ iframe {
 .page h1 {
   max-width: 14.5ch;
   font-size: clamp(3.2rem, 7vw, 5.4rem);
+  text-wrap: balance;
 }
 
 .page h2 {
@@ -606,11 +604,6 @@ iframe {
   gap: 0.8rem;
 }
 
-.section_heading-main {
-  display: grid;
-  gap: 0.8rem;
-}
-
 .section_heading p {
   max-width: 44rem;
   line-height: 1.7;
@@ -709,7 +702,6 @@ iframe {
 .feature_split,
 .booking_split,
 .booking_grid,
-.video_embed_shell,
 .press_visual_split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -851,8 +843,7 @@ iframe {
 .info_card strong,
 .hero_visual_copy strong,
 .video_card strong,
-.clip_copy strong,
-.newsletter_compact_header strong {
+.clip_copy strong {
   font-size: 1.15rem;
   line-height: 1.35;
 }
@@ -981,27 +972,32 @@ iframe {
 }
 
 /* The shade hangs off the label, so it covers the text at any length and leaves the rest clear:
-   a soft patch behind the label, then a fade that is dark from the title down.
+   a fade that is dark from the title down, then a soft patch that grows with the label.
    The card clips whatever reaches past its edges. */
-.video_card span::before {
+.video_card span::before,
+.video_card span::after {
   content: '';
   position: absolute;
   top: -1.5rem;
+  z-index: -1;
+}
+
+.video_card span::before {
   left: -1.25rem;
   width: 100vw;
   height: 100vh;
-  background:
-    radial-gradient(
-      7.5rem 2rem at 3.5rem 2rem,
-      rgba(7, 7, 7, 0.5) 45%,
-      rgba(7, 7, 7, 0) 100%
-    ),
-    linear-gradient(
-      rgba(7, 7, 7, 0) 0,
-      rgba(7, 7, 7, 0.68) 3.3rem,
-      rgba(7, 7, 7, 0.8) 6rem
-    );
-  z-index: -1;
+  background: linear-gradient(
+    rgba(7, 7, 7, 0) 0,
+    rgba(7, 7, 7, 0.68) 3.3rem,
+    rgba(7, 7, 7, 0.8) 6rem
+  );
+}
+
+.video_card span::after {
+  bottom: -1.5rem;
+  left: min(-5.25rem, -100%);
+  width: max(15rem, 300%);
+  background: radial-gradient(closest-side, rgba(7, 7, 7, 0.5) 45%, rgba(7, 7, 7, 0) 100%);
 }
 
 .video_card > * {
@@ -1017,64 +1013,6 @@ iframe {
 
 .video_grid-home {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.video_card-lead {
-  grid-row: auto;
-}
-
-.video_embed_shell {
-  align-items: stretch;
-}
-
-.featured_video_card {
-  align-self: center;
-  max-width: 34rem;
-  width: 100%;
-  min-height: 0;
-  align-content: center;
-  gap: 1.15rem;
-  padding: 1.5rem;
-}
-
-.featured_video_card strong {
-  max-width: 16ch;
-  font-family: 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
-  font-size: clamp(2.1rem, 3.1vw, 3rem);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-}
-
-.featured_video_card p {
-  max-width: 28ch;
-  font-size: clamp(1rem, 1.3vw, 1.18rem);
-  line-height: 1.55;
-}
-
-.featured_video_related {
-  color: var(--text);
-  opacity: 0.82;
-}
-
-.featured_video_card .button {
-  width: fit-content;
-  min-width: 16rem;
-  margin-top: 0.15rem;
-}
-
-.youtube_embed {
-  min-height: 420px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #000;
-}
-
-.youtube_frame {
-  width: 100%;
-  height: 100%;
-  min-height: 420px;
-  border: 0;
 }
 
 .live_clip_grid,
@@ -1163,11 +1101,6 @@ iframe {
   max-width: 16ch;
 }
 
-.newsletter_compact_header {
-  display: grid;
-  gap: 0.45rem;
-}
-
 .newsletter_form {
   display: flex;
   flex-wrap: wrap;
@@ -1205,10 +1138,6 @@ iframe {
   line-height: 1.6;
 }
 
-.newsletter_status-idle {
-  color: var(--muted);
-}
-
 .newsletter_status-loading {
   color: var(--brand);
 }
@@ -1221,12 +1150,6 @@ iframe {
   color: #ffb4a8;
 }
 
-.stacked_links {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.stacked_links a,
 .footer_nav a,
 .footer_list_link {
   color: var(--text);
@@ -1297,7 +1220,6 @@ iframe {
   .page .page_intro_copy h1 {
     max-width: none;
     font-size: min(6vw, 4.6rem);
-    text-wrap: balance;
   }
 }
 
@@ -1325,7 +1247,6 @@ iframe {
   .booking_split,
   .booking_grid,
   .video_grid-home,
-  .video_embed_shell,
   .card_grid,
   .card_grid-tight,
   .show_grid,
@@ -1356,8 +1277,7 @@ iframe {
     text-align: left;
   }
 
-  .footer_prompt,
-  .copyright {
+  .footer_prompt {
     grid-column: 1 / -1;
   }
 }
@@ -1382,8 +1302,7 @@ iframe {
     padding-right: 0.5rem;
   }
 
-  #footer_container,
-  .copyright {
+  #footer_container {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
   }
@@ -1473,7 +1392,6 @@ iframe {
   .hero_copy h1,
   .page_intro_copy h1 {
     font-size: min(2.6rem, 10.9vw);
-    text-wrap: balance;
   }
 
   /* Small enough for "dark pressure, and" to share a line. */
@@ -1588,11 +1506,6 @@ iframe {
     min-height: 280px;
   }
 
-  .youtube_embed,
-  .youtube_frame {
-    min-height: 260px;
-  }
-
   .video_grid,
   .live_clip_grid-home,
   .show_grid {
@@ -1643,8 +1556,7 @@ iframe {
     align-items: center;
   }
 
-  .booking_section .booking_split .info_card span,
-  .booking_section .booking_split .info_card .eyebrow {
+  .booking_section .booking_split .info_card span {
     margin-inline: auto;
   }
 

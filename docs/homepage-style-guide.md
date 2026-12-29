@@ -27,22 +27,20 @@ When updating the other pages, keep the same mood. Do not switch to a plain SaaS
 
 ## Design Tokens To Preserve
 
-Use the existing CSS variables in `src/styles/index.css:1-21` instead of inventing new colors unless absolutely necessary.
+Use the existing CSS variables in the `:root` rule of `src/styles/index.css` instead of inventing new colors unless absolutely necessary.
 
 - Background:
-  - `--page-bg: #07080d`
-  - body uses layered radial gradients plus a dark vertical gradient in `src/styles/index.css:28-35`
+  - the `body` rule uses layered radial gradients plus a dark vertical gradient
 - Text:
   - primary text is `--text`
   - supporting copy is `--muted`
 - Accent system:
   - brand lime `--brand`
   - blue highlight `--accent-blue`
-  - pink highlight `--accent-pink`
 - Surfaces:
   - `--surface`
   - `--surface-soft`
-  - section shells use a stronger layered gradient in `src/styles/index.css:243-251`
+  - section shells use a stronger layered gradient in the `.hero_panel, .section_shell` rule
 - Borders and shadow:
   - `--line`
   - `--shadow`
@@ -53,14 +51,14 @@ Use the existing CSS variables in `src/styles/index.css:1-21` instead of inventi
 
 ## Typography Rules
 
-Headline styling comes from `src/styles/index.css:351-377`.
+Headline styling comes from the `.page h1`, `.page h2` and `.page h3` rules.
 
 - Use `'Avenir Next Condensed', 'Arial Narrow', sans-serif` for `h1`, `h2`, and `h3`
 - Keep headline line-height tight: `0.95`
 - Keep headline tracking slightly compressed: `letter-spacing: -0.03em`
 - Favor short, punchy headings with width limits so they wrap into dramatic blocks
 - Body copy should stay readable and spacious:
-  - `.lead` uses `line-height: 1.75` and muted color in `src/styles/index.css:379-385`
+  - `.lead` uses `line-height: 1.75` and muted color
   - standard paragraph copy usually sits between `1.45` and `1.7`
 
 ### Eyebrows and Labels
@@ -68,9 +66,7 @@ Headline styling comes from `src/styles/index.css:351-377`.
 Two small-label patterns exist:
 
 - `.eyebrow` for section intros: pill-shaped, bordered, tinted, lime text
-  - `src/styles/index.css:334-349`
 - `span`/`.kicker` labels inside cards and media blocks
-  - `src/styles/index.css:319-332`
 
 Use these consistently. New sections on secondary pages should almost always start with an eyebrow.
 
@@ -79,11 +75,8 @@ Use these consistently. New sections on secondary pages should almost always sta
 ### Page Frame
 
 - `.page` is a vertical grid with `1rem` gaps and outer horizontal padding
-  - `src/styles/index.css:231-235`
 - `.content_frame` centers content to `--content-width`
-  - `src/styles/index.css:78-82`
 - `.section_shell` is the default reusable panel
-  - `src/styles/index.css:243-252`, `460-463`
 
 Every major page block after the header should usually be a `content_frame section_shell`.
 
@@ -101,7 +94,7 @@ Avoid flat transparent sections or sections without containment. The home page f
 
 ### Home Page Structural Pattern
 
-Home uses five strong section types in `src/components/Home.jsx:49-244`:
+Home uses five strong section types in `src/components/Home.jsx`:
 
 1. hero split
 2. feature split
@@ -117,8 +110,8 @@ When redesigning secondary pages, borrow from these patterns instead of inventin
 
 Reference:
 
-- Markup: `src/components/Home.jsx:50-69`
-- Styles: `src/styles/index.css:254-317`
+- Markup: `Home`, with `ActionRow` for the buttons and `HeroCard` for the image card; other pages open with `PageIntro`
+- Styles: `.hero_panel`, `.hero_copy`, `.hero_visual_card`
 
 Desktop behavior:
 
@@ -138,8 +131,8 @@ What matters:
 
 Reference:
 
-- Markup: `src/components/Home.jsx:74-107`
-- Styles: `src/styles/index.css:545-633`
+- Markup: `SectionHeading` and `FeaturedRelease`
+- Styles: `.feature_section`, `.feature_split`, `.feature_media`, `.feature_body`
 
 Desktop behavior:
 
@@ -152,8 +145,8 @@ Desktop behavior:
 
 Reference:
 
-- Markup: `src/components/Home.jsx:109-223`
-- Styles: `src/styles/index.css:480-530`, `643-920`
+- Markup: `SectionHeading`, `VideoGrid`, `LiveClipCard`, `TrackGrid`, `PillLinks`
+- Styles: `.section_heading-centered` and its width variants, `.video_grid`, `.live_clip_grid`, `.card_grid`, `.pill_row`
 
 Desktop behavior:
 
@@ -168,8 +161,8 @@ This centered intro treatment is one of the clearest home-page signatures and sh
 
 Reference:
 
-- Markup: `src/components/Home.jsx:225-243`
-- Styles: `src/styles/index.css:565-615`, `927-990`
+- Markup: `Home`, with `SectionHeading` and `NewsletterForm`
+- Styles: `.booking_section`, `.booking_grid`, `.booking_card`, `.newsletter_shell`
 
 Desktop behavior:
 
@@ -182,10 +175,10 @@ This is a good model for contact, press CTA, booking, newsletter, or inquiry sec
 
 ## Home Page Mobile Review
 
-Primary mobile breakpoints live at:
+Primary mobile breakpoints in `src/styles/index.css`:
 
-- `max-width: 1100px` in `src/styles/index.css:1070-1119`
-- `max-width: 720px` in `src/styles/index.css:1121-1360`
+- `max-width: 1100px`
+- `max-width: 720px`
 
 ### Tablet / Narrow Desktop (`<=1100px`)
 
@@ -219,6 +212,7 @@ When updating secondary pages, preserve this same simplification pattern.
 
 ### Section Intro Recipe
 
+Use the `SectionHeading` component, which is centered unless given `centered={false}`.
 Best default for secondary pages:
 
 - `section_shell`
@@ -231,6 +225,7 @@ Use left-aligned intros only when the section is more informational or utility-f
 
 ### Feature Split Recipe
 
+`FeaturedRelease` is the existing example.
 Use for lead album, lead video, standout press asset, or major contact CTA.
 
 - left: `.feature_media`
@@ -240,6 +235,7 @@ Use for lead album, lead video, standout press asset, or major contact CTA.
 ### Card Grid Recipe
 
 Use `.card_grid`, `.info_card`, `.track_card`, `.live_clip_card`, or `.video_card` patterns before adding new card systems.
+The components are `TrackGrid`, `InfoCard`, `LiveClipCard` and `VideoGrid`, and photos go through `Photo`.
 
 Shared card rules:
 
@@ -251,14 +247,15 @@ Shared card rules:
 
 ### Pill Row Recipe
 
-Use `.pill_row` and `.pill_link` for external links, platform links, related destinations, or social links.
+Use the `PillLinks` component (`.pill_row` and `.pill_link`) for external links, platform links, related destinations, or social links.
 
 Do not replace these with plain text links unless the section is intentionally low-emphasis.
 
-If the destination is a recognizable platform or social network, include the icon whenever the site already has an established icon mapping for it. Text-only platform pills feel unfinished when icon-bearing pills are used elsewhere in the system.
+If the destination is a recognizable platform or social network, include the icon whenever the site already has an established icon mapping for it (`platformIcons` in `PillLinks.jsx`). Text-only platform pills feel unfinished when icon-bearing pills are used elsewhere in the system.
 
 ### CTA Row Recipe
 
+Use the `ActionRow` component, or `ActionLink` for a single link.
 Default CTA behavior can come from `.cta_row` and `.hero_cta_row`, but secondary pages may need route-specific overrides.
 
 - On desktop, if a three-button intro row wraps awkwardly, add a page-specific class and let the buttons flex within a single row instead of globally shrinking all hero CTAs.

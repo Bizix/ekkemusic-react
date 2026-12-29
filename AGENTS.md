@@ -11,7 +11,7 @@ If `.agents/rules/` exists in this checkout, read every rule there that has no `
 - **Branches:** `main` only, no integration branch. Work on a feature branch.
 - **Deploys:** not recorded here: ask before pushing `main`.
 - **Forbidden:** opening, printing or committing any `.env` file.
-- **Always ask first:** site copy, contact and booking details, the newsletter form, and `dist/`, which is committed.
+- **Always ask first:** site copy, contact and booking details, and the newsletter form.
 - **Sensitive data:** this repository is public. Keys, tokens and newsletter subscribers' details never go into code, tests, logs, docs or commits.
 - **Local app:** `http://localhost:3000`. No accounts. Check a phone width and a desktop width.
 - **Docs and specs:** reference docs in `docs/`. No spec, decision or glossary folder yet.
@@ -20,5 +20,5 @@ If `.agents/rules/` exists in this checkout, read every rule there that has no `
 ## Project rules
 
 - Follow `docs/homepage-style-guide.md` for any page's look, and use the existing CSS variables.
-- Shared site content lives in `src/components/siteData.js`.
+- All visitor-facing text lives in `src/components/siteData.js`, except the title and description in `index.html`.
 - `README.md` is the old Create React App text and does not describe this project; use the commands above.

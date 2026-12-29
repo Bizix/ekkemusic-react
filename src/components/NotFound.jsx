@@ -1,23 +1,22 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import ActionRow from './ActionRow';
+import { pageCopy } from './siteData';
 import usePageTitle from './usePageTitle';
 
+const { notFound: copy } = pageCopy;
+
 function NotFound() {
-  usePageTitle('Page not found | Ekke');
+  usePageTitle(copy.tabTitle);
 
   return (
     <section className="page">
       <div className="content_frame section_shell">
         <div className="section_heading section_heading-centered">
-          <h1>Page not found</h1>
-          <p>That link does not lead anywhere on this site.</p>
+          <h1>{copy.title}</h1>
+          <p>{copy.description}</p>
         </div>
 
-        <div className="cta_row live_archive_cta">
-          <Link className="button button-primary" to="/">
-            Back to home
-          </Link>
-        </div>
+        <ActionRow actions={copy.actions} className="live_archive_cta" />
       </div>
     </section>
   );

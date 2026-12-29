@@ -1,26 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faYoutube,
-  faInstagram,
-  faApple,
-  faSpotify,
-  faTiktok,
-  faSoundcloud,
-} from '@fortawesome/free-brands-svg-icons';
+import ActionLink from './ActionLink';
+import { platformIcons } from './PillLinks';
 import Logo from '../images/Ekke_Logo-216.png';
-import { musicLink, navItems, socialLinks } from './siteData';
-
-const iconMap = {
-  instagram: faInstagram,
-  tiktok: faTiktok,
-  soundcloud: faSoundcloud,
-  spotify: faSpotify,
-  youtube: faYoutube,
-  apple: faApple,
-};
+import { headerCopy, musicLink, navItems, socialLinks } from './siteData';
 
 function Header() {
   const [isMobileCollapsed, setIsMobileCollapsed] = useState(false);
@@ -50,48 +34,40 @@ function Header() {
   return (
     <header className={`site-header${isMobileCollapsed ? ' site-header--collapsed' : ''}`}>
       <div className="header_container">
-        <Link className="brand" to="/" aria-label="Ekke home" inert={isMobileCollapsed}>
+        <Link className="brand" to="/" aria-label={headerCopy.brandLabel} inert={isMobileCollapsed}>
           <span className="brand_mark">
-            <img src={Logo} alt="Ekke logo" />
+            <img src={Logo} alt={headerCopy.logoAlt} />
           </span>
           <div className="brand_copy">
-            <span>Ekke</span>
+            <span>{headerCopy.brand}</span>
           </div>
         </Link>
 
-        <nav className="navbar_container" aria-label="Primary" ref={navRef}>
+        <nav className="navbar_container" aria-label={headerCopy.navLabel} ref={navRef}>
           <ul className="links">
             {navItems.map((item) => (
               <li className="link" key={item.label}>
-                <NavLink to={item.to} className={({ isActive }) => (isActive ? 'active' : '')}>
+                <NavLink to={item.href} className={({ isActive }) => (isActive ? 'active' : '')}>
                   {item.label}
                 </NavLink>
               </li>
             ))}
             <li className="link">
-              <a href={musicLink} target="_blank" rel="noreferrer">
-                Listen
-              </a>
+              <ActionLink href={musicLink}>{headerCopy.listen}</ActionLink>
             </li>
           </ul>
         </nav>
 
         <div
           className="socialMedia"
-          aria-label="Streaming and social links"
+          aria-label={headerCopy.socialLabel}
           ref={socialRef}
           inert={isMobileCollapsed}
         >
           {socialLinks.map((link) => (
-            <a
-              key={link.id}
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={link.label}
-            >
-              <FontAwesomeIcon icon={iconMap[link.icon]} />
-            </a>
+            <ActionLink key={link.id} href={link.href} aria-label={link.label}>
+              <FontAwesomeIcon icon={platformIcons[link.id]} />
+            </ActionLink>
           ))}
         </div>
       </div>

@@ -1,20 +1,41 @@
 import React from 'react';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import App from './App';
+import PageIntro from './components/PageIntro';
 import {
-  bookingInfo,
-  musicLink,
+  featuredRelease,
+  featuredVideo,
+  footerCopy,
+  footerLinks,
+  headerCopy,
+  joinListAction,
+  liveClips,
+  navItems,
   newsletterConfig,
+  pageCopy,
   pastShows,
-  platformLinks,
-  pressLinks,
   socialLinks,
+  supportingVideos,
+  topTracks,
+  upcomingShows,
 } from './components/siteData';
 
+// Addresses are written out here so that a wrong one in siteData.js fails.
+// Labels and copy are read from siteData.js, so a rewrite only touches the literal checks.
+const bookingEmail = 'ekke.music.gh@gmail.com';
 const spotifyArtistUrl = 'https://open.spotify.com/artist/5PLFMpk4XHu8rdpKu4dIta';
+
+const profiles = {
+  instagram: 'https://www.instagram.com/itsekke/',
+  tiktok: 'https://www.tiktok.com/@itsekke?lang=en',
+  soundcloud: 'https://soundcloud.com/itsekke',
+  spotify: spotifyArtistUrl,
+  youtube: 'https://www.youtube.com/@itsekke',
+  apple: 'https://music.apple.com/ca/artist/ekke/1223175655?app=music&ign-mpt=uo%3D4',
+};
 
 function HistoryControls() {
   const navigate = useNavigate();
@@ -55,41 +76,27 @@ beforeEach(() => {
 afterEach(() => {
   newsletterConfig.actionUrl = '';
   pastShows.length = 0;
+  upcomingShows.length = 0;
   window.innerWidth = 1024;
   vi.restoreAllMocks();
 });
 
-describe('listen link', () => {
-  test('sends every catalog link to the Spotify artist page', () => {
-    renderAt('/');
+test('the header Listen link opens the Spotify artist page', () => {
+  renderAt('/');
 
-    expect(musicLink).toBe(spotifyArtistUrl);
-    expect(screen.getByRole('link', { name: 'Listen' })).toHaveAttribute('href', spotifyArtistUrl);
-    expect(screen.getByRole('link', { name: 'Play the catalog' })).toHaveAttribute(
-      'href',
-      spotifyArtistUrl
-    );
-    [...socialLinks, ...platformLinks, ...pressLinks]
-      .filter((link) => link.label.includes('Spotify'))
-      .forEach((link) => expect(link.href).toBe(musicLink));
-  });
-
-  test('has no Songwhip pill', () => {
-    renderAt('/music');
-
-    const platforms = within(screen.getByLabelText('Streaming platforms'));
-    expect(platforms.queryByText('Songwhip')).not.toBeInTheDocument();
-    expect(platforms.getAllByRole('link')).toHaveLength(4);
-  });
+  expect(screen.getByRole('link', { name: headerCopy.listen })).toHaveAttribute(
+    'href',
+    spotifyArtistUrl
+  );
 });
 
 describe('phone header', () => {
   test('takes the logo and social links out of the focus order once they scroll away', () => {
     window.innerWidth = 375;
     renderAt('/');
-    const brand = screen.getByRole('link', { name: 'Ekke home' });
-    const nav = screen.getByRole('navigation', { name: 'Primary' });
-    const social = screen.getByLabelText('Streaming and social links');
+    const brand = screen.getByRole('link', { name: headerCopy.brandLabel });
+    const nav = screen.getByRole('navigation', { name: headerCopy.navLabel });
+    const social = screen.getByLabelText(headerCopy.socialLabel);
     nav.getBoundingClientRect = () => ({ bottom: 100 });
 
     social.getBoundingClientRect = () => ({ bottom: 90 });
@@ -106,9 +113,9 @@ describe('phone header', () => {
 
   test('keeps the logo and social links usable on desktop', () => {
     renderAt('/');
-    const brand = screen.getByRole('link', { name: 'Ekke home' });
-    const nav = screen.getByRole('navigation', { name: 'Primary' });
-    const social = screen.getByLabelText('Streaming and social links');
+    const brand = screen.getByRole('link', { name: headerCopy.brandLabel });
+    const nav = screen.getByRole('navigation', { name: headerCopy.navLabel });
+    const social = screen.getByLabelText(headerCopy.socialLabel);
     nav.getBoundingClientRect = () => ({ bottom: 80 });
     social.getBoundingClientRect = () => ({ bottom: 75 });
 
@@ -120,8 +127,8 @@ describe('phone header', () => {
   test('brings the logo and social links back when a phone turns into a wide screen', () => {
     window.innerWidth = 375;
     renderAt('/');
-    const brand = screen.getByRole('link', { name: 'Ekke home' });
-    const social = screen.getByLabelText('Streaming and social links');
+    const brand = screen.getByRole('link', { name: headerCopy.brandLabel });
+    const social = screen.getByLabelText(headerCopy.socialLabel);
     fireEvent.scroll(window);
     expect(brand).toHaveAttribute('inert');
 
@@ -133,15 +140,17 @@ describe('phone header', () => {
 });
 
 describe('scroll position on navigation', () => {
-  const primaryLink = (name) =>
-    within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name });
+  const primaryLink = (href) =>
+    within(screen.getByRole('navigation', { name: headerCopy.navLabel }))
+      .getAllByRole('link')
+      .find((link) => link.getAttribute('href') === href);
 
   test('opens a new page at the top and leaves back navigation to the browser', async () => {
     const user = userEvent.setup();
     renderAt('/');
     expect(window.scrollTo).not.toHaveBeenCalled();
 
-    await user.click(primaryLink('Music'));
+    await user.click(primaryLink('/music'));
     expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({
       top: 0,
       left: 0,
@@ -150,7 +159,7 @@ describe('scroll position on navigation', () => {
 
     window.scrollTo.mockClear();
     await user.click(screen.getByRole('button', { name: 'History back' }));
-    expect(screen.getByRole('link', { name: 'Watch the vids' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(pageCopy.home.hero.title);
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
@@ -165,48 +174,117 @@ describe('scroll position on navigation', () => {
     const user = userEvent.setup();
     renderAt('/contact');
 
-    await user.click(screen.getByRole('link', { name: 'Join the list' }));
+    await user.click(screen.getByRole('link', { name: newsletterConfig.submitLabel }));
     expect(Element.prototype.scrollIntoView.mock.contexts[0]).toHaveAttribute('id', 'newsletter');
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
 });
 
 describe('mailing list signup', () => {
+  const signupUrl = 'https://example.com/subscribe';
+  const successMessage = 'Almost there. Check your inbox to confirm your signup.';
+  const emailBox = () => screen.getByRole('textbox', { name: newsletterConfig.inputLabel });
+
+  function openSignup() {
+    newsletterConfig.actionUrl = signupUrl;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200 });
+    renderAt('/');
+    return { user: userEvent.setup(), fetchMock };
+  }
+
   test('is hidden everywhere until a signup service is set', () => {
     const home = renderAt('/');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Join the list' })).not.toBeInTheDocument();
-    expect(screen.queryByText('Get updates')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View contact details' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: newsletterConfig.submitLabel })).not.toBeInTheDocument();
+    expect(screen.queryByText(footerCopy.updates)).not.toBeInTheDocument();
     home.unmount();
 
     renderAt('/contact');
-    expect(screen.queryByText('Join the list')).not.toBeInTheDocument();
+    expect(screen.queryByText(newsletterConfig.submitLabel)).not.toBeInTheDocument();
   });
 
-  test('comes back working when a signup service is set', async () => {
-    newsletterConfig.actionUrl = 'https://example.com/subscribe';
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({});
-    const user = userEvent.setup();
+  test('is linked from the contact page and the footer when a signup service is set', () => {
+    newsletterConfig.actionUrl = signupUrl;
     const contact = renderAt('/contact');
-    expect(screen.getByRole('link', { name: 'Join the list' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: newsletterConfig.submitLabel })).toHaveAttribute(
       'href',
-      bookingInfo.listHref
+      joinListAction.href
+    );
+    expect(screen.getByRole('link', { name: footerCopy.updates })).toHaveAttribute(
+      'href',
+      joinListAction.href
     );
     contact.unmount();
 
-    renderAt('/');
-    expect(screen.getByRole('link', { name: 'Get updates' })).toHaveAttribute(
-      'href',
-      bookingInfo.listHref
-    );
-    await user.type(screen.getByRole('textbox', { name: 'Email address' }), 'fan@example.com');
-    await user.click(screen.getByRole('button', { name: 'Join the list' }));
+    renderAt(joinListAction.href);
+    expect(emailBox().closest('#newsletter')).toBeInTheDocument();
+  });
 
+  test.each(['', 'fan', 'fan@example', 'fan name@example.com'])(
+    'asks for a valid address and sends nothing for "%s"',
+    async (address) => {
+      const { user, fetchMock } = openSignup();
+
+      if (address) {
+        await user.type(emailBox(), address);
+      }
+      // Submitted directly because the browser's own check would stop the click for some of these.
+      fireEvent.submit(emailBox().form);
+
+      expect(screen.getByText(newsletterConfig.invalidMessage)).toBeInTheDocument();
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+  );
+
+  test('sends the address once, shows progress, then asks to confirm', async () => {
+    const { user, fetchMock } = openSignup();
+    let answer;
+    fetchMock.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+    );
+
+    await user.type(emailBox(), 'fan@example.com');
+    await user.click(screen.getByRole('button', { name: newsletterConfig.submitLabel }));
+
+    expect(screen.getByText(newsletterConfig.loadingMessage)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: newsletterConfig.loadingLabel })).toBeDisabled();
+    expect(screen.queryByText(successMessage)).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock.mock.calls[0][0]).toBe('https://example.com/subscribe');
-    expect(fetchMock.mock.calls[0][1].body.get('email')).toBe('fan@example.com');
-    expect(await screen.findByText(newsletterConfig.successMessage)).toBeInTheDocument();
+    const [url, request] = fetchMock.mock.calls[0];
+    expect(url).toBe(signupUrl);
+    expect(request.method).toBe('POST');
+    // no-cors would hide a rejection.
+    expect(request.mode).not.toBe('no-cors');
+    expect(Object.fromEntries(request.body)).toEqual({
+      email: 'fan@example.com',
+      tag: 'website',
+      embed: '1',
+    });
+
+    answer({ ok: true, status: 200 });
+    expect(await screen.findByText(successMessage)).toBeInTheDocument();
+    expect(emailBox()).toHaveValue('');
+    expect(screen.getByRole('button', { name: newsletterConfig.submitLabel })).toBeEnabled();
+  });
+
+  test.each([
+    ['the service rejects it', (mock) => mock.mockResolvedValue({ ok: false, status: 400 })],
+    ['the network fails', (mock) => mock.mockRejectedValue(new TypeError('Failed to fetch'))],
+  ])('says the signup failed and keeps the address when %s', async (reason, fail) => {
+    const { user, fetchMock } = openSignup();
+    fail(fetchMock);
+
+    await user.type(emailBox(), 'fan@example.com');
+    await user.click(screen.getByRole('button', { name: newsletterConfig.submitLabel }));
+
+    expect(
+      await screen.findByText('That signup did not go through. Please try again.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(successMessage)).not.toBeInTheDocument();
+    expect(emailBox()).toHaveValue('fan@example.com');
+    expect(screen.getByRole('button', { name: newsletterConfig.submitLabel })).toBeEnabled();
   });
 });
 
@@ -214,7 +292,7 @@ test('shows the booking email address on the contact page on phones', () => {
   const style = applyPhoneStyles();
   renderAt('/contact');
 
-  expect(screen.getByText(bookingInfo.email)).toBeVisible();
+  expect(screen.getByText(bookingEmail)).toBeVisible();
   style.remove();
 });
 
@@ -252,33 +330,78 @@ test('an unknown address shows a page with a way home', async () => {
 
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   expect(screen.getByText('That link does not lead anywhere on this site.')).toBeInTheDocument();
-  await user.click(screen.getByRole('link', { name: 'Back to home' }));
-  expect(screen.getByRole('link', { name: 'Watch the vids' })).toBeInTheDocument();
+  await user.click(screen.getByRole('link', { name: pageCopy.notFound.actions[0].label }));
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(pageCopy.home.hero.title);
 });
 
 describe('shows schedule', () => {
-  test('has no tabs while there are no past shows', () => {
+  const show = (title) => ({
+    id: title,
+    title,
+    date: '1 May 2026',
+    venue: `${title} venue`,
+    city: `${title} city`,
+    note: `${title} note`,
+  });
+  const { past: pastLabel, upcoming: upcomingLabel, empty } = pageCopy.shows.schedule;
+  const noDates = empty.title;
+
+  function expectShow(title) {
+    [title, `${title} venue`, `${title} city`, `${title} note`].forEach((text) =>
+      expect(screen.getByText(text)).toBeInTheDocument()
+    );
+  }
+
+  test('says there are no dates and has no tabs without any shows', () => {
     renderAt('/shows');
 
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
-    expect(screen.getByText('No public dates yet.')).toBeInTheDocument();
+    expect(screen.getByText(noDates)).toBeInTheDocument();
   });
 
-  test('brings the past shows tab back once there is a past show', async () => {
-    pastShows.push({
-      id: 'show-test',
-      title: 'Test show',
-      date: '1 May 2026',
-      venue: 'Test venue',
-      city: 'Test city',
-      note: 'Test note',
-    });
+  test('lists upcoming shows without tabs while there are no past shows', () => {
+    upcomingShows.push(show('Next'));
+    renderAt('/shows');
+
+    expectShow('Next');
+    expect(screen.queryByText(noDates)).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  });
+
+  test('opens on the empty upcoming tab when there are only past shows', async () => {
+    pastShows.push(show('Earlier'));
     const user = userEvent.setup();
     renderAt('/shows');
 
-    expect(screen.getByText('No public dates yet.')).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Past shows' }));
-    expect(screen.getByText('Test show')).toBeInTheDocument();
+    expect(screen.getByText(noDates)).toBeInTheDocument();
+    expect(screen.queryByText('Earlier')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: pastLabel }));
+    expectShow('Earlier');
+    expect(screen.queryByText(noDates)).not.toBeInTheDocument();
+  });
+
+  test('switches between past and upcoming shows', async () => {
+    pastShows.push(show('Earlier'));
+    upcomingShows.push(show('Next'));
+    const user = userEvent.setup();
+    renderAt('/shows');
+    const past = screen.getByRole('tab', { name: pastLabel });
+    const upcoming = screen.getByRole('tab', { name: upcomingLabel });
+
+    expect(upcoming).toHaveAttribute('aria-selected', 'true');
+    expect(past).toHaveAttribute('aria-selected', 'false');
+    expectShow('Next');
+    expect(screen.queryByText('Earlier')).not.toBeInTheDocument();
+
+    await user.click(past);
+    expect(past).toHaveAttribute('aria-selected', 'true');
+    expect(upcoming).toHaveAttribute('aria-selected', 'false');
+    expectShow('Earlier');
+    expect(screen.queryByText('Next')).not.toBeInTheDocument();
+
+    await user.click(upcoming);
+    expectShow('Next');
+    expect(screen.queryByText('Earlier')).not.toBeInTheDocument();
   });
 });
 
@@ -288,84 +411,84 @@ test.each(['/', '/shows'])('%s has no placeholder show text', (path) => {
   expect(container).not.toHaveTextContent(/TBC|Stage proof 0|archive 0|once confirmed/);
 });
 
-test('names the live clips by number and keeps the home captions', () => {
+test('every live clip carries its own caption', () => {
+  const captions = (container) =>
+    [...container.querySelectorAll('.live_clip_card')].map((card) => [
+      card.querySelector('source').getAttribute('src'),
+      card.querySelector('.clip_copy').textContent,
+    ]);
   const shows = renderAt('/shows');
-  const clipTitles = [...shows.container.querySelectorAll('.live_clip_card')].map((card) => [
-    card.querySelector('source').getAttribute('src').match(/clip-(\d)/)[1],
-    card.querySelector('.clip_copy').textContent,
-  ]);
-  expect(clipTitles).toHaveLength(4);
-  clipTitles.forEach(([number, text]) => expect(text).toBe(`Live clip ${number}`));
+  expect(captions(shows.container)).toEqual(liveClips.map((clip) => [clip.path, clip.title]));
   shows.unmount();
 
-  renderAt('/');
-  expect(screen.getByText('Control and presence')).toBeInTheDocument();
-  expect(screen.getByText('How the records land')).toBeInTheDocument();
-});
-
-test('uses the approved wording', () => {
   const home = renderAt('/');
-  const bookings = within(home.container.querySelector('#newsletter'));
-  expect(bookings.getByText('Bookings')).toBeInTheDocument();
-  expect(
-    bookings.getByText('Reach out directly for bookings, press, features, and real opportunities.')
-  ).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'See the live clips' })).toHaveAttribute('href', '/shows');
-  home.unmount();
-
-  const music = renderAt('/music');
-  expect(
-    screen.getByText('Spotify, Apple Music, SoundCloud, and YouTube are all linked here.')
-  ).toBeInTheDocument();
-  music.unmount();
-
-  const shows = renderAt('/shows');
-  expect(
-    screen.getByText('Watch the clips, and reach out when the fit is real.')
-  ).toBeInTheDocument();
-  shows.unmount();
-
-  renderAt('/videos');
-  expect(
-    screen.getByText(
-      'HDKN is the first watch. After that, move to CAMERAZ, 4CAST featuring Lil B, the podcast appearance, and the cypher for collaboration, personality, and straight bars.'
-    )
-  ).toBeInTheDocument();
+  expect(captions(home.container)).toEqual(
+    liveClips
+      .filter((clip) => clip.homeCaption)
+      .map(({ path, homeCaption: { eyebrow, title, note } }) => [path, eyebrow + title + note])
+  );
 });
 
-test('does not list merch in the header or footer', () => {
-  renderAt('/');
+test('the first live clip starts past its blank opening frame', () => {
+  const { container } = renderAt('/shows');
+  const clips = [...container.querySelectorAll('video')];
 
-  expect(screen.queryByText('Merch')).not.toBeInTheDocument();
-  expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
-  expect(screen.getByRole('navigation', { name: 'Footer' })).toBeInTheDocument();
+  clips.forEach((clip) => fireEvent.loadedMetadata(clip));
+  expect(clips.map((clip) => clip.currentTime)).toEqual([0.1, 0, 0, 0]);
 });
 
-test('the bookings card has no label of its own under the Bookings label', () => {
+test('does not mention merch in the header, footer or signup', () => {
+  newsletterConfig.actionUrl = 'https://example.com/subscribe';
   const { container } = renderAt('/');
-  const bookings = within(container.querySelector('#newsletter'));
 
-  expect(bookings.getByText('Bookings')).toBeInTheDocument();
-  expect(bookings.queryByText('Booking')).not.toBeInTheDocument();
+  expect(container).not.toHaveTextContent(/merch/i);
 });
 
-test('the newsletter description does not promise merch', () => {
-  newsletterConfig.actionUrl = 'https://example.com/signup';
-  renderAt('/');
+test('the bookings card has no label of its own', () => {
+  const { container } = renderAt('/');
 
-  expect(
-    screen.getByText(
-      'Get release drops, live updates, and first notice when new music, videos, and shows are on the way.'
-    )
-  ).toBeInTheDocument();
+  expect(container.querySelector('#newsletter .booking_card')).toBeInTheDocument();
+  expect(container.querySelector('#newsletter .booking_card :is(span, .eyebrow)')).toBeNull();
 });
 
-test('the press heading is plain text with press-ready kept on one line', () => {
-  renderAt('/press');
+test('a page heading keeps hyphenated words on one line without changing the text', () => {
+  const copy = { ...pageCopy.press.intro, title: 'A well-known test heading' };
+  render(
+    <MemoryRouter>
+      <PageIntro copy={copy} />
+    </MemoryRouter>
+  );
 
   const heading = screen.getByRole('heading', { level: 1 });
-  expect(heading.textContent).toBe('The press-ready version of the project');
-  expect(within(heading).getByText('press-ready')).toHaveClass('nowrap');
+  expect(heading.textContent).toBe(copy.title);
+  expect(within(heading).getByText('well-known')).toHaveClass('nowrap');
+});
+
+// The copy rewrite replaces this block.
+describe('approved wording', () => {
+  test.each([
+    ['/', 'Reach out directly for bookings, press, features, and real opportunities.'],
+    ['/', 'See the live clips'],
+    [
+      '/',
+      'Get release drops, live updates, and first notice when new music, videos, and shows are on the way.',
+    ],
+    ['/music', 'Spotify, Apple Music, SoundCloud, and YouTube are all linked here.'],
+    [
+      '/videos',
+      'HDKN is the first watch. After that, move to CAMERAZ, 4CAST featuring Lil B, the podcast appearance, and the cypher for collaboration, personality, and straight bars.',
+    ],
+    ['/shows', 'Watch the clips, and reach out when the fit is real.'],
+    ['/shows', 'Live clip 1'],
+    ['/shows', 'Live clip 2'],
+    ['/shows', 'Live clip 3'],
+    ['/shows', 'Live clip 4'],
+  ])('%s says "%s"', (path, text) => {
+    newsletterConfig.actionUrl = 'https://example.com/subscribe';
+    renderAt(path);
+
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
 });
 
 test.each(['/', '/music', '/videos', '/shows', '/press', '/contact'])(
@@ -379,3 +502,246 @@ test.each(['/', '/music', '/videos', '/shows', '/press', '/contact'])(
     });
   }
 );
+
+test.each(['/', '/music', '/videos', '/shows', '/press', '/contact'])(
+  'photo and clip files on %s exist',
+  (path) => {
+    // Names from the folder itself, because Windows would also accept the wrong letter case.
+    const files = new Set(
+      readdirSync('public', { recursive: true }).map((file) => `/${file.replaceAll('\\', '/')}`)
+    );
+    const { container } = renderAt(path);
+    const photos = [...container.querySelectorAll('main img[srcset]')];
+    const used = [
+      ...photos.map((photo) => photo.getAttribute('src')),
+      ...photos.flatMap((photo) =>
+        photo
+          .getAttribute('srcset')
+          .split(', ')
+          .map((candidate) => candidate.split(' ')[0])
+      ),
+      ...[...container.querySelectorAll('source')].map((clip) => clip.getAttribute('src')),
+    ];
+
+    expect(photos.length > 0 || path === '/videos').toBe(true);
+    expect(used.filter((file) => !files.has(file))).toEqual([]);
+  }
+);
+
+test('the press page shows three different photos', () => {
+  const { container } = renderAt('/press');
+
+  const photos = [...container.querySelectorAll('main img')].map((photo) => photo.src);
+  expect(photos).toHaveLength(3);
+  expect(new Set(photos).size).toBe(3);
+});
+
+test.each(['/', '/music'])('%s shows the featured release', (path) => {
+  const { container } = renderAt(path);
+
+  const block = within(container.querySelector('.feature_split-featured'));
+  expect(block.getByRole('img')).toBeInTheDocument();
+  expect(block.getByText(featuredRelease.description)).toBeInTheDocument();
+  expect(block.getAllByRole('listitem').map((item) => item.textContent)).toEqual(
+    featuredRelease.points
+  );
+});
+
+test.each([
+  ['/', ['spotify', 'apple', 'soundcloud', 'youtube']],
+  ['/music', ['spotify', 'apple', 'soundcloud', 'youtube']],
+  ['/contact', ['instagram', 'tiktok', 'soundcloud', 'spotify', 'youtube', 'apple']],
+])('platform pills on %s show their own icon', (path, icons) => {
+  const { container } = renderAt(path);
+
+  const pills = [...container.querySelectorAll('.pill_link')];
+  expect(pills.map((pill) => pill.querySelector('svg')?.dataset.icon)).toEqual(icons);
+  expect(pills.map((pill) => pill.getAttribute('href'))).toEqual(
+    icons.map((icon) => profiles[icon])
+  );
+});
+
+const pageHeadings = {
+  '/': pageCopy.home.hero.title,
+  '/music': pageCopy.music.intro.title,
+  '/videos': pageCopy.videos.intro.title,
+  '/shows': pageCopy.shows.intro.title,
+  '/press': pageCopy.press.intro.title,
+  '/about': pageCopy.press.intro.title,
+  '/contact': pageCopy.contact.intro.title,
+  '/no-such-page': pageCopy.notFound.title,
+};
+
+test.each(Object.entries(pageHeadings))('%s opens its own page', (path, title) => {
+  renderAt(path);
+
+  expect(screen.getAllByRole('heading', { level: 1 }).map((h1) => h1.textContent)).toEqual([title]);
+});
+
+describe('header and footer links', () => {
+  test.each([
+    [headerCopy.navLabel, navItems, ['/', '/music', '/videos', '/shows', '/press', '/contact']],
+    [footerCopy.navLabel, footerLinks, ['/music', '/videos', '/shows', '/press', '/contact']],
+  ])('%s links open the page they name', async (name, items, paths) => {
+    const user = userEvent.setup();
+    renderAt('/no-such-page');
+    expect(items.map((item) => item.href)).toEqual(paths);
+
+    for (const item of items) {
+      const nav = within(screen.getByRole('navigation', { name }));
+      await user.click(nav.getByRole('link', { name: item.label }));
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(pageHeadings[item.href]);
+    }
+  });
+
+  test('marks only the current page in the header', () => {
+    renderAt('/music');
+
+    const nav = within(screen.getByRole('navigation', { name: headerCopy.navLabel }));
+    const current = nav.getAllByRole('link').filter((link) => link.classList.contains('active'));
+    expect(current.map((link) => link.getAttribute('href'))).toEqual(['/music']);
+    expect(current[0]).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('the logo leads home and the social icons open their own profile', async () => {
+    const user = userEvent.setup();
+    renderAt('/music');
+
+    const icons = within(screen.getByLabelText(headerCopy.socialLabel));
+    expect(icons.getAllByRole('link')).toHaveLength(6);
+    socialLinks.forEach(({ id, label }) => {
+      const link = icons.getByRole('link', { name: label });
+      expect(link).toHaveAttribute('href', profiles[id]);
+      expect(link.querySelector('svg')).toHaveAttribute('data-icon', id);
+    });
+
+    await user.click(screen.getByRole('link', { name: headerCopy.brandLabel }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(pageHeadings['/']);
+  });
+});
+
+test.each(Object.keys(pageHeadings))(
+  'links on %s stay in the tab for this site and open a new one for others',
+  (path) => {
+    newsletterConfig.actionUrl = 'https://example.com/subscribe';
+    renderAt(path);
+
+    screen.getAllByRole('link').forEach((link) => {
+      const href = link.getAttribute('href');
+
+      if (href.startsWith('https://')) {
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noreferrer');
+      } else {
+        expect(link).not.toHaveAttribute('target');
+      }
+
+      if (href.startsWith('mailto:')) {
+        expect(href).toBe(`mailto:${bookingEmail}`);
+      }
+    });
+  }
+);
+
+const email = `mailto:${bookingEmail}`;
+const watch = {
+  hdkn: 'https://www.youtube.com/watch?v=wfmNJaa9FYg',
+  cameraz: 'https://www.youtube.com/watch?v=jynFGRlWTBU',
+  forecast: 'https://www.youtube.com/watch?v=zVYdPjNh5VU',
+  podcast: 'https://www.youtube.com/watch?v=aubsAGgbldI',
+  cypher: 'https://www.youtube.com/watch?v=KHLK5E5Kf78',
+};
+const hdknTrack = 'https://soundcloud.com/itsekke/hdkn-feat-bizix';
+const featuredActions = [hdknTrack, watch.hdkn];
+const tracks = [
+  hdknTrack,
+  'https://soundcloud.com/itsekke/4cast-gm-master2-48k24',
+  'https://soundcloud.com/itsekke/bke',
+  'https://soundcloud.com/itsekke/cameraz-prod-bizix',
+];
+const platforms = [profiles.spotify, profiles.apple, profiles.soundcloud, profiles.youtube];
+const pressDestinations = [
+  ...[email, watch.hdkn, '/contact'],
+  ...[watch.hdkn, watch.forecast, profiles.soundcloud, profiles.spotify],
+  ...[email, '/contact'],
+];
+
+// Every link in the page body, top to bottom.
+test.each([
+  [
+    '/',
+    [
+      ...[spotifyArtistUrl, '/videos', '/contact'],
+      ...featuredActions,
+      ...[watch.hdkn, watch.cameraz, watch.forecast, watch.podcast],
+      '/shows',
+      ...tracks,
+      ...platforms,
+      '/contact',
+    ],
+  ],
+  [
+    '/music',
+    [spotifyArtistUrl, watch.hdkn, '/videos', ...featuredActions, ...tracks, ...platforms],
+  ],
+  [
+    '/videos',
+    [
+      ...[watch.hdkn, profiles.youtube, '/shows'],
+      ...[watch.cameraz, watch.forecast, watch.podcast, watch.cypher],
+      '/press',
+    ],
+  ],
+  ['/shows', [email, '/press', '/contact', email, '/press']],
+  ['/press', pressDestinations],
+  ['/about', pressDestinations],
+  ['/contact', [email, '/press', ...socialLinks.map(({ id }) => profiles[id])]],
+  ['/no-such-page', ['/']],
+])('buttons and cards on %s lead where they should', (path, destinations) => {
+  renderAt(path);
+
+  const links = within(screen.getByRole('main')).getAllByRole('link');
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(destinations);
+});
+
+test('the video preview turns into the playing video when clicked', async () => {
+  const user = userEvent.setup();
+  const { container } = renderAt('/videos');
+  expect(container.querySelector('iframe')).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: pageCopy.videos.preview.playLabel }));
+
+  const player = new URL(screen.getByTitle(pageCopy.videos.preview.playerTitle).src);
+  expect(player.origin + player.pathname).toBe(
+    `https://www.youtube.com/embed/${featuredVideo.videoId}`
+  );
+  expect(player.searchParams.get('autoplay')).toBe('1');
+  expect(container.querySelector('.hero_visual_preview')).not.toBeInTheDocument();
+});
+
+test.each([
+  ['/', [featuredVideo, ...supportingVideos.slice(0, 3)]],
+  ['/videos', supportingVideos],
+])('video cards on %s open their own video', (path, videos) => {
+  const { container } = renderAt(path);
+
+  const cards = [...container.querySelectorAll('.video_card')];
+  expect(cards).toHaveLength(videos.length);
+  cards.forEach((card, index) => {
+    const { title, videoId } = videos[index];
+    expect(within(card).getByText(title)).toBeInTheDocument();
+    expect(new URL(card.href).searchParams.get('v')).toBe(videoId);
+    expect(card.style.backgroundImage).toContain(videoId);
+  });
+});
+
+test.each(['/', '/music'])('track cards on %s open their own track', (path) => {
+  const { container } = renderAt(path);
+
+  const cards = [...container.querySelectorAll('.track_card')];
+  expect(cards).toHaveLength(topTracks.length);
+  cards.forEach((card, index) => {
+    expect(within(card).getByText(topTracks[index].title)).toBeInTheDocument();
+    expect(card).toHaveAttribute('href', topTracks[index].href);
+  });
+});
